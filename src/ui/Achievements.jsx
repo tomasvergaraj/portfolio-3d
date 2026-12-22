@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useStore } from '../store'
+import { EASE } from './motion'
 import { STATIONS } from '../data/stations'
 import { StationIcon } from '../world/StationIcon'
 import { useMenuOverlay } from './useMenuOverlay'
@@ -41,7 +42,7 @@ export function Achievements() {
         title="Logros"
       >
         <Trophy />
-        <motion.span key={done} className="ach-btn-count" initial={{ scale: 1.5 }} animate={{ scale: 1 }} transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}>
+        <motion.span key={done} className="ach-btn-count" initial={{ scale: 1.5 }} animate={{ scale: 1 }} transition={{ duration: 0.3, ease: EASE }}>
           {done}/{total}
         </motion.span>
       </button>
@@ -53,7 +54,7 @@ export function Achievements() {
             initial={{ opacity: 0, y: -8, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
-            transition={{ duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}
+            transition={{ duration: 0.24, ease: EASE }}
           >
             <div className="ach-pop-head">
               <span className={`ach-pop-medal${complete ? ' is-complete' : ''}`}>

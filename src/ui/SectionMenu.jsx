@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { STATIONS } from '../data/stations'
 import { StationIcon } from '../world/StationIcon'
 import { useMenuOverlay } from './useMenuOverlay'
+import { EASE } from './motion'
 
 export function SectionMenu({ openMenu, setOpenMenu, onPick }) {
   // Mientras el menú está abierto, oculta las etiquetas flotantes del mundo 3D.
@@ -24,7 +25,7 @@ export function SectionMenu({ openMenu, setOpenMenu, onPick }) {
             initial={{ opacity: 0, y: 20, x: '-50%' }}
             animate={{ opacity: 1, y: '-50%', x: '-50%' }}
             exit={{ opacity: 0, y: 20, x: '-50%' }}
-            transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
+            transition={{ duration: 0.28, ease: EASE }}
             role="dialog"
             aria-label="Secciones del portafolio"
           >

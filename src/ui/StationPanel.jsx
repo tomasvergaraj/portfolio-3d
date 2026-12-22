@@ -1,6 +1,7 @@
 import React from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useStore } from '../store'
+import { EASE } from './motion'
 import { STATIONS } from '../data/stations'
 import { BrandIcon } from './BrandIcon'
 
@@ -57,7 +58,7 @@ export function StationPanel() {
               initial={v.initial}
               animate={v.animate}
               exit={v.exit}
-              transition={{ duration: reduce ? 0.2 : 0.42, ease: [0.2, 0.8, 0.2, 1] }}
+              transition={{ duration: reduce ? 0.2 : 0.42, ease: EASE }}
               role="dialog"
               aria-modal="true"
               aria-label={station.name}
@@ -66,17 +67,13 @@ export function StationPanel() {
                 <BrandIcon id="close" size={20} strokeWidth={2} />
               </button>
 
-              <motion.div
-                initial={{ opacity: 0, y: reduce ? 0 : 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: reduce ? 0 : 0.12, duration: 0.4 }}
-              >
+              <div className="stagger">
                 <station.Content />
                 <button className="overlay-back" onClick={close}>
                   <BrandIcon id="arrow-left" size={18} />
                   Volver al mundo
                 </button>
-              </motion.div>
+              </div>
             </motion.div>
           </div>
         </>

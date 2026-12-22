@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useStore } from '../store'
+import { EASE } from './motion'
 
 // Toast de logro desbloqueado: aparece una vez cuando el visitante ha abierto
 // las 5 secciones (ver App.jsx). Flota sobre todo —incluido un panel abierto—
@@ -30,7 +31,7 @@ export function Achievement() {
             initial={{ opacity: 0, y: -22, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -14, scale: 0.97 }}
-            transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.42, ease: EASE }}
           >
             <span className="ach-badge">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

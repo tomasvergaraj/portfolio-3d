@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useStore } from '../store'
+import { EASE } from './motion'
 import { STATIONS } from '../data/stations'
 import { StationIcon } from '../world/StationIcon'
 
@@ -34,7 +35,7 @@ export function Notification() {
             initial={{ opacity: 0, y: -18, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.98 }}
-            transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}
+            transition={{ duration: 0.32, ease: EASE }}
           >
             <span className="notice-dot" style={{ background: station.color }}>
               <StationIcon id={station.id} size={18} color="#fff" />

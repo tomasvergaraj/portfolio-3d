@@ -1,4 +1,5 @@
 :root {
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1); /* única curva de la interfaz */
   /* Mundo */
   --sky-top: #9bc4e8;
   --sky-low: #f6e7d2;
@@ -99,7 +100,7 @@ button {
   height: 100%;
   border-radius: 99px;
   background: var(--accent);
-  transition: width 0.3s ease;
+  transition: width 0.3s var(--ease);
 }
 
 /* =========================================================================
@@ -234,7 +235,7 @@ button {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 .ach-btn:hover {
   border-color: #d6a84e;
@@ -322,7 +323,7 @@ button {
   height: 100%;
   border-radius: 99px;
   background: linear-gradient(90deg, #e0a86b, #c98a3e);
-  transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: width 0.45s var(--ease);
 }
 .ach-list {
   list-style: none;
@@ -338,7 +339,7 @@ button {
   gap: 10px;
   padding: 4px 2px;
   opacity: 0.45;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.2s var(--ease);
 }
 .ach-list li.is-on {
   opacity: 1;
@@ -561,7 +562,7 @@ button {
   display: grid;
   place-items: center;
   box-shadow: 0 2px 6px -1px rgba(20, 30, 46, 0.55);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
 }
 .mm-pip:hover {
   transform: translate(-50%, -50%) scale(1.22);
@@ -587,7 +588,7 @@ button {
   border-radius: 7px;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.15s ease;
+  transition: opacity 0.15s var(--ease);
 }
 .mm-pip:hover .mm-tip {
   opacity: 1;
@@ -662,7 +663,7 @@ button {
   line-height: 1;
   display: grid;
   place-items: center;
-  transition: background 0.15s ease, transform 0.15s ease;
+  transition: background 0.15s var(--ease), transform 0.15s var(--ease);
 }
 .overlay-close:hover {
   background: #f3eede;
@@ -752,7 +753,7 @@ button {
   background: #fff;
   display: flex;
   flex-direction: column;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), border-color 0.18s var(--ease);
 }
 .proj:hover {
   transform: translateY(-3px);
@@ -847,7 +848,7 @@ button {
   border: 1px solid var(--line);
   padding: 7px 13px;
   border-radius: 999px;
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.15s var(--ease), transform 0.15s var(--ease);
 }
 .chip:hover {
   border-color: var(--accent);
@@ -906,7 +907,7 @@ button {
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-color: var(--line);
-  transition: text-decoration-color 0.15s ease;
+  transition: text-decoration-color 0.15s var(--ease);
 }
 .lead-link:hover {
   text-decoration-color: var(--accent);
@@ -985,8 +986,8 @@ a.contact-info-value:hover {
   border: 1px solid var(--line);
   background: #fff;
   color: var(--ink-soft);
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease,
-    transform 0.15s ease;
+  transition: color 0.15s var(--ease), border-color 0.15s var(--ease), background 0.15s var(--ease),
+    transform 0.15s var(--ease);
 }
 .contact-social-link:hover {
   color: var(--accent);
@@ -1008,7 +1009,7 @@ a.contact-info-value:hover {
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
-  transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.15s var(--ease), color 0.15s var(--ease), transform 0.15s var(--ease);
 }
 .contact-cv-button:hover {
   border-color: var(--accent);
@@ -1041,7 +1042,7 @@ a.contact-info-value:hover {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-soft);
-  transition: color 0.18s ease;
+  transition: color 0.18s var(--ease);
 }
 /* Pequeño guion de acento antes del label que se "enciende" al enfocar el campo */
 .form-label::before {
@@ -1050,7 +1051,7 @@ a.contact-info-value:hover {
   height: 1.5px;
   border-radius: 2px;
   background: var(--line);
-  transition: background 0.18s ease, width 0.18s ease;
+  transition: background 0.18s var(--ease), width 0.18s var(--ease);
 }
 .form-group:focus-within .form-label {
   color: var(--ink);
@@ -1069,7 +1070,7 @@ a.contact-info-value:hover {
   font-size: 14.5px;
   color: var(--ink);
   box-shadow: inset 0 1px 2px rgba(20, 30, 46, 0.05);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease), background 0.18s var(--ease);
 }
 .form-field::placeholder {
   color: var(--ink-soft);
@@ -1117,7 +1118,7 @@ textarea.form-field {
   font-size: 14.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: transform 0.15s ease, background 0.15s ease;
+  transition: transform 0.15s var(--ease), background 0.15s var(--ease);
 }
 .btn-submit:hover {
   transform: translateY(-2px);
@@ -1187,7 +1188,7 @@ textarea.form-field {
   font-weight: 600;
   text-decoration: none;
   box-shadow: 0 14px 30px -14px rgba(47, 107, 255, 0.6);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
 }
 .btn-primary:hover {
   transform: translateY(-2px);
@@ -1206,7 +1207,7 @@ textarea.form-field {
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
-  transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.15s var(--ease), color 0.15s var(--ease), transform 0.15s var(--ease);
 }
 .btn-secondary:hover {
   border-color: var(--accent);
@@ -1271,7 +1272,7 @@ textarea.form-field {
   border: 1px solid var(--line);
   border-radius: 13px;
   padding: 14px 18px;
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  transition: border-color 0.15s var(--ease), transform 0.15s var(--ease);
 }
 .sheet-item:hover {
   border-color: var(--accent);
@@ -1453,4 +1454,52 @@ body.has-touch .desk-only {
 .has-touch :not(.overlay-bg):not(.sheet-bg) {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+
+/* Contenido de los paneles: título, texto y tarjetas entran en secuencia corta */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.stagger > *,
+.stagger > .proj-grid > * {
+  animation: rise 0.5s var(--ease) backwards;
+  animation-delay: calc(0.1s + var(--i, 7) * 0.055s);
+}
+.stagger > .proj-grid {
+  animation: none;
+}
+.stagger > .proj-grid > * {
+  animation-delay: calc(0.26s + var(--i, 7) * 0.055s);
+}
+.stagger > :nth-child(1), .stagger > .proj-grid > :nth-child(1) { --i: 0; }
+.stagger > :nth-child(2), .stagger > .proj-grid > :nth-child(2) { --i: 1; }
+.stagger > :nth-child(3), .stagger > .proj-grid > :nth-child(3) { --i: 2; }
+.stagger > :nth-child(4), .stagger > .proj-grid > :nth-child(4) { --i: 3; }
+.stagger > :nth-child(5), .stagger > .proj-grid > :nth-child(5) { --i: 4; }
+.stagger > :nth-child(6), .stagger > .proj-grid > :nth-child(6) { --i: 5; }
+.stagger > :nth-child(7), .stagger > .proj-grid > :nth-child(7) { --i: 6; }
+@media (prefers-reduced-motion: reduce) {
+  .stagger > *,
+  .stagger > .proj-grid > * {
+    animation: none;
+  }
+}
+
+/* Pista táctil: se va con el primer paso */
+.touch-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 186px;
+  transform: translateX(-50%);
+  background: rgba(251, 248, 242, 0.9);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 15px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  pointer-events: none;
 }
