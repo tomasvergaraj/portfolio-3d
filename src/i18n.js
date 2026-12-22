@@ -60,10 +60,12 @@ export const STRINGS = {
     paltaFound: 'Encontraste una palta',
     paltaCount: (n, t) => `${n} de ${t}`,
     goal: '¡Gol!',
+    kiosk: 'Paltas de Quillota',
     goals: (n) => `Llevas ${n} goles`,
     act: {
       pet: (name) => `Acariciar a ${name}`,
       ball: 'Patear la pelota',
+      kiosk: 'Mostrar dónde hay paltas',
       lampon: 'Apagar el farol',
       lampoff: 'Encender el farol',
       play: {
@@ -168,10 +170,12 @@ export const STRINGS = {
     paltaFound: 'You found an avocado',
     paltaCount: (n, t) => `${n} of ${t}`,
     goal: 'Goal!',
+    kiosk: 'Quillota avocados',
     goals: (n) => `${n} goals so far`,
     act: {
       pet: (name) => `Pet ${name}`,
       ball: 'Kick the ball',
+      kiosk: 'Show where the avocados are',
       lampon: 'Turn the lantern off',
       lampoff: 'Turn the lantern on',
       play: {

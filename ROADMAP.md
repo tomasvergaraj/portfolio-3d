@@ -135,20 +135,22 @@ Completada el 22 de diciembre de 2026.
 
 **Lo que solo tú puedes aportar:** qué haces en Laudus, y cifras de uso (gimnasios y barberías activos, documentos emitidos).
 
---- | --- |
-| Inicio en Laudus | Solo aparece en tu perfil de GitHub, sin fecha. Quedó como "Actualidad". |
-| Hospital Quillota–Petorca | El CV dice 2021 — Presente; los portafolios, 2025 — Presente. Tu perfil ya no lo menciona como actual. **No lo modifiqué.** |
-| Inicio de Nexo Software | El CV dice 2023; los portafolios, 2026. **No lo modifiqué.** |
-| Backend de Nexo Fitness | La landing de Nexo dice FastAPI; ambos portafolios, Node.js. **No lo modifiqué.** |
-| Sitio de Navaxa | El código usa `navaxa.cl`, pero no pude comprobar si está publicado. La tarjeta enlaza al repositorio. |
+---
 
-### Pendiente
+## Fase 6 · Isla interactiva y modelos propios ✅
 
-| # | Mejora | Tamaño |
+Nada de esto es obligatorio para ver los proyectos: es lo que se encuentra quien se queda a explorar.
+
+| # | Mejora | Cómo quedó |
 | --- | --- | --- |
-| 5.1 | **Actualizar el CV:** no incluye Laudus ni Nexo Factura, y usa un correo distinto al del sitio. | S |
-| 5.2 | **Una sola fuente de contenido** para el 2D y el 3D. El 3D ya lo tiene separado en `src/data/`, pero los sitios se contradicen: el 2D tampoco tiene Laudus, Nexo Factura ni Navaxa. | M |
-| 5.3 | **Capturas y resultados** de los tres proyectos principales: usuarios, documentos emitidos o tiempo ahorrado. | M |
+| 6.1 | Cosas para hacer ✅ | Pelota y arco, tres mascotas que se acarician y siguen al visitante, ocho paltas escondidas y cinco faroles que se encienden. |
+| 6.2 | Monumentos que responden ✅ | Timbre de la casa, pantallas del escritorio, vuelta de la grúa, torre que se enciende piso a piso y carta del buzón. |
+| 6.3 | Guía para el visitante ✅ | Un botón dice qué se puede hacer al acercarse (tecla F o toque) y el panel de logros explica los seis que hay. |
+| 6.4 | Modelos en Blender ✅ | Escritorio, taller, torre y kiosco nuevos; la casa y la fuente conservan su forma. Todos con sombra de contacto horneada, en `public/monumentos.glb` (301 KB). |
+
+**Medido:** 3,1 MB de descarga inicial, unas 128 órdenes de dibujo y 242.000 triángulos por cuadro. Antes de esta fase eran unas 115 y 209.000: la fluidez en equipos reales sigue pendiente de medir.
+
+**Sin motor de física:** la pelota usa código propio, para no sumar cerca de 1,6 MB.
 
 ---
 
@@ -161,5 +163,6 @@ Completada el 22 de diciembre de 2026.
 5. ~~Fase 4.~~ Lista.
 6. ~~5.1 y 5.3.~~ Listas.
 7. ~~5.2.~~ Lista.
+8. ~~Fase 6.~~ Lista; falta medir fps en equipos reales.
 
-**Lo que dejaría fuera por ahora:** motor de física, minijuegos, más mascotas o más efectos. Suman peso y no ayudan a que alguien entienda tu trabajo.
+**Lo que dejaría fuera por ahora:** motor de física, más mascotas o más efectos. Suman peso y no ayudan a que alguien entienda tu trabajo.

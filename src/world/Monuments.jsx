@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { ModelBoundary } from './ModelBoundary'
 import { MATTE, P } from './palette'
 import { kit, signs } from './kit'
+import { useModel } from './models'
 import { revealFactor } from './reveal'
 import { sampleWind } from './wind'
 import { worldState } from './worldState'
@@ -102,7 +103,8 @@ const HOUSE_WINDOWS = [
 ]
 const HOUSE_LIT = 6 // s encendidas
 
-export function HouseLights() {
+export function House() {
+  const geometry = useModel('Casa')
   const level = useRef(0)
   const [hx, , hz] = stationPosition(STATIONS.find((s) => s.id === 'sobre').angle)
   const tick = usePlay('sobre', 1.5, () => {
@@ -116,6 +118,7 @@ export function HouseLights() {
   })
   return (
     <Reveal>
+      <mesh geometry={geometry} material={MATTE} castShadow receiveShadow />
       <Windows items={HOUSE_WINDOWS} lit={() => level.current} />
     </Reveal>
   )
@@ -193,36 +196,8 @@ function Screen({ w, h, start, ...props }) {
   )
 }
 
+// Mismas medidas que en desk(), en scripts/blender/monumentos.py.
 const LAPTOP = { at: [-1.12, 1.07, 0.28], turn: 0.4, tilt: -0.28 }
-
-function deskGeometry() {
-  const k = kit()
-  k.box(3.7, 0.12, 1.6, P.wood, [0, 0.95, 0])
-  for (const x of [-1.65, 1.65]) for (const z of [-0.6, 0.6]) k.box(0.14, 0.95, 0.14, P.trunk, [x, 0, z])
-  k.box(3.2, 0.1, 0.08, P.trunk, [0, 0.62, -0.6])
-  // Monitor
-  k.box(0.7, 0.05, 0.45, P.ink, [0.5, 1.07, -0.35])
-  k.box(0.16, 0.4, 0.1, P.ink, [0.5, 1.1, -0.42])
-  k.box(2.5, 1.62, 0.1, P.ink, [0.5, 1.3, -0.35])
-  // Teclado, mouse y taza
-  k.box(1.05, 0.05, 0.34, P.cream, [0.4, 1.07, 0.42])
-  k.box(0.16, 0.06, 0.24, P.cream, [1.18, 1.07, 0.42])
-  k.cyl(0.1, 0.09, 0.2, 8, P.roof, [1.6, 1.07, 0.1])
-  // Una palta partida, porque esto es Quillota
-  k.ball(0.13, P.leafDark, [-0.42, 1.12, 0.52], [1, 0.6, 1.35])
-  k.ball(0.105, '#dfe39a', [-0.42, 1.165, 0.52], [1, 0.4, 1.35])
-  k.ball(0.05, P.trunk, [-0.42, 1.2, 0.57])
-  // Notebook
-  const q = new THREE.Euler(0, LAPTOP.turn, 0)
-  const at = (x, y, z) => new THREE.Vector3(x, y, z).applyEuler(q).add(new THREE.Vector3(...LAPTOP.at)).toArray()
-  k.box(1.1, 0.05, 0.74, P.stone, at(0, 0, 0), [0, LAPTOP.turn, 0])
-  k.box(0.94, 0.02, 0.34, P.ink, at(0, 0.045, -0.08), [0, LAPTOP.turn, 0])
-  const lid = new THREE.Quaternion().setFromEuler(q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), LAPTOP.tilt))
-  k.box(1.1, 0.72, 0.05, P.ink, at(0, 0.04, -0.36), new THREE.Euler().setFromQuaternion(lid).toArray().slice(0, 3))
-  // Mástil de la bandera
-  k.cyl(0.035, 0.05, 3.7, 6, P.trunk, [-1.62, 0, -0.95])
-  return k.build()
-}
 
 const FLAG = { w: 1.15, h: 0.75 }
 function Flag() {
@@ -261,7 +236,7 @@ function Flag() {
 }
 
 function Desk() {
-  const geometry = useMemo(deskGeometry, [])
+  const geometry = useModel('Escritorio')
   return (
     <Reveal rotY={-0.5}>
       <mesh geometry={geometry} material={MATTE} castShadow receiveShadow />
@@ -295,41 +270,21 @@ const HOOK_X = 0.25
 const ARM_Y = 3.95
 const MAST = [-1.3, -0.55]
 
-function workshopParts(text) {
-  const k = kit()
-  // Tarima de tablones
-  for (let i = 0; i < 5; i++) k.box(3.3, DECK_H, 0.46, i % 2 ? P.wood : '#c69a6c', [0, 0, -0.98 + i * 0.49])
-  const labels = []
-  LAYERS.forEach(({ bg, fg }, i) => {
-    const y = DECK_H + i * (MOD.h + 0.05)
-    const x = HOOK_X + [0, 0.05, -0.04, 0.03][i]
-    k.box(MOD.w, MOD.h, MOD.d, bg, [x, y, 0])
-    k.box(MOD.w - 0.16, 0.05, MOD.d - 0.16, P.ink, [x, y + MOD.h, 0]) // junta
-    const w = MOD.w * 0.86
-    const h = MOD.h * 0.72
-    labels.push({ text: text[i], bg, fg, w, h, at: [x, y + MOD.h / 2, MOD.d / 2 + 0.02] })
-  })
-  // Grúa
-  k.box(0.6, 0.3, 0.6, P.stone, [MAST[0], 0, MAST[1]])
-  k.box(0.18, ARM_Y, 0.18, P.roof, [MAST[0], 0, MAST[1]])
-  // El brazo gira sobre el mástil: sus piezas van respecto a él.
-  const arm = kit()
-    .box(2.35, 0.16, 0.16, P.roof, [0.85, ARM_Y, 0.25], [0, -0.32, 0])
-    .box(0.4, 0.34, 0.36, P.stone, [-0.32, ARM_Y - 0.1, -0.11], [0, -0.32, 0])
-    .box(0.3, 0.1, 0.3, P.stone, [0, ARM_Y - 0.06, 0])
-    .build()
-  // Caja de repuestos
-  k.box(0.5, 0.34, 0.5, P.wood, [-1.2, DECK_H, 0.75], [0, 0.3, 0])
-  k.box(0.2, 0.2, 0.2, '#b9cf8f', [-1.25, DECK_H + 0.34, 0.72], [0, 0.7, 0])
-  const block = kit().box(HUNG.w, HUNG.h, HUNG.d, P.ink, [0, 0, 0]).build()
+const ARM_AT = [MAST[0], 0, MAST[1]]
+
+// Rótulos de los módulos apilados y del que cuelga.
+function workshopSigns(text) {
+  const labels = LAYERS.map(({ bg, fg }, i) => ({
+    text: text[i],
+    bg,
+    fg,
+    w: MOD.w * 0.82,
+    h: MOD.h * 0.72,
+    at: [HOOK_X + [0, 0.05, -0.04, 0.03][i], DECK_H + i * (MOD.h + 0.05) + MOD.h / 2, MOD.d / 2 + 0.02],
+  }))
   return {
-    body: k.build(),
-    arm,
     labels: signs(labels),
-    block,
-    blockLabel: signs([
-      { text: text[4], bg: P.ink, fg: P.cream, w: 1.34, h: 0.34, at: [0, HUNG.h / 2, HUNG.d / 2 + 0.02] },
-    ]),
+    blockLabel: signs([{ text: text[4], bg: P.ink, fg: P.cream, w: 1.34, h: 0.34, at: [0, HUNG.h / 2, HUNG.d / 2 + 0.02] }]),
   }
 }
 
@@ -337,13 +292,16 @@ function workshopParts(text) {
 const TURN_T = 3.6
 const DROP_T = 1.3
 const REST_Y = DECK_H + LAYERS.length * (MOD.h + 0.05) + 0.02 // posado
-const HANG_Y = 2.86
+const HANG_Y = 2.78
 const CABLE = new THREE.BoxGeometry(0.03, 1, 0.03).translate(0, -0.5, 0)
 const CABLE_MAT = new THREE.MeshStandardMaterial({ color: P.ink, roughness: 0.9 })
 
 function Workshop({ reducedMotion }) {
   const { blocks } = useT()
-  const { body, arm, labels, block, blockLabel } = useMemo(() => workshopParts(blocks), [blocks])
+  const { labels, blockLabel } = useMemo(() => workshopSigns(blocks), [blocks])
+  const body = useModel('Taller')
+  const arm = useModel('Brazo')
+  const block = useModel('Modulo')
   const hung = useRef()
   const boom = useRef()
   const cable = useRef()
@@ -370,13 +328,13 @@ function Workshop({ reducedMotion }) {
     // Con la vuelta el módulo se abre hacia afuera.
     h.rotation.set(0, Math.sin(t * 0.5) * 0.12 * (1 - drop), spin * 0.28)
     cable.current.position.set(h.position.x, ARM_Y + 0.04, h.position.z)
-    cable.current.scale.y = ARM_Y + 0.04 - h.position.y - HUNG.h
+    cable.current.scale.y = ARM_Y + 0.04 - h.position.y - HUNG.h - 0.34
   })
   return (
     <Reveal rotY={0.5}>
       <mesh geometry={body} material={MATTE} castShadow receiveShadow />
       <mesh geometry={labels.geometry} material={labels.material} />
-      <group ref={boom} position={[MAST[0], 0, MAST[1]]}>
+      <group ref={boom} position={ARM_AT}>
         <mesh geometry={arm} material={MATTE} castShadow />
         <mesh ref={cable} geometry={CABLE} material={CABLE_MAT} />
         <group ref={hung} position={[HOOK_X - MAST[0], HANG_Y, -MAST[1]]}>
@@ -393,36 +351,21 @@ function Workshop({ reducedMotion }) {
 const STAGES = ['CFT PUCV', 'IACC', 'Hospital', 'Nexo Software', 'Laudus']
 const FLOOR_H = 0.86
 
+// Rótulos y ventanas: deben calzar con tower() en scripts/blender/monumentos.py.
 function towerParts() {
-  const k = kit()
   const labels = []
   const windows = []
-  k.box(2.6, 0.18, 2.6, P.stone, [0, 0, 0])
-  k.box(1.1, 0.09, 0.4, P.stone, [0, 0, 1.45])
-  let y = 0.18
   STAGES.forEach((text, i) => {
+    const y = 0.18 + i * FLOOR_H
     const w = 2.15 - i * 0.17
-    k.box(w, FLOOR_H - 0.1, w, i % 2 ? '#d9cdb9' : P.cream, [0, y, 0])
-    k.box(w + 0.16, 0.1, w + 0.16, P.stone, [0, y + FLOOR_H - 0.1, 0]) // cornisa
     const face = w / 2 + 0.02
-    const signW = w * 0.86
-    labels.push({ text, bg: '#3f6d9c', fg: '#ffffff', w: signW, h: 0.24, at: [0, y + 0.62, face + 0.01] })
-    // Ventanas al frente y a los costados; en el primer piso, la puerta al medio.
-    const wy = y + 0.27
-    for (const x of i === 0 ? [-0.7, 0.7] : [-w * 0.27, w * 0.27]) windows.push([x, wy, face, 0.28, 0.34, 0, i])
+    labels.push({ text, bg: '#3f6d9c', fg: '#ffffff', w: w * 0.86, h: 0.24, at: [0, y + 0.62, face + 0.01] })
+    // Al frente y a los costados; en el primer piso, la puerta al medio.
+    for (const x of i === 0 ? [-0.7, 0.7] : [-w * 0.27, w * 0.27]) windows.push([x, y + 0.27, face, 0.28, 0.34, 0, i])
     for (const s of [-1, 1])
       for (const z of [-w * 0.25, w * 0.25]) windows.push([s * face, y + 0.38, z, 0.28, 0.4, (s * Math.PI) / 2, i])
-    if (i === 0) k.box(0.46, 0.48, 0.08, P.trunk, [0, y, w / 2])
-    y += FLOOR_H
   })
-  // Lo que viene: andamio y muros a medio levantar
-  const t = 0.62
-  for (const x of [-t, t]) for (const z of [-t, t]) k.box(0.07, 0.85, 0.07, P.wood, [x, y, z])
-  for (const z of [-t, t]) k.box(t * 2 + 0.2, 0.05, 0.06, P.wood, [0, y + 0.55, z])
-  for (const x of [-t, t]) k.box(0.06, 0.05, t * 2 + 0.2, P.wood, [x, y + 0.55, 0])
-  k.box(0.9, 0.24, 0.14, P.cream, [0.05, y, -0.4])
-  k.box(0.14, 0.4, 0.7, P.cream, [-0.4, y, -0.05])
-  return { body: k.build(), labels: signs(labels), windows }
+  return { labels: signs(labels), windows }
 }
 
 // Los pisos se encienden de abajo hacia arriba, uno por etapa, cada uno con su nota.
@@ -430,7 +373,8 @@ const FLOOR_T = 0.42
 const TOWER_LIT = 5 // s encendida
 
 function Tower() {
-  const { body, labels, windows } = useMemo(towerParts, [])
+  const { labels, windows } = useMemo(towerParts, [])
+  const body = useModel('Torre')
   const time = useRef(Infinity)
   const floor = useRef(STAGES.length)
   const tick = usePlay('experiencia', STAGES.length * FLOOR_T, () => (floor.current = 0))
@@ -453,4 +397,4 @@ function Tower() {
   )
 }
 
-export const MONUMENTS = { proyectos: Desk, stack: Workshop, experiencia: Tower }
+export const MONUMENTS = { sobre: House, proyectos: Desk, stack: Workshop, experiencia: Tower }

@@ -4,7 +4,6 @@ import { Environment } from '@react-three/drei'
 import { Island } from './Island'
 import { Paving } from './Paving'
 import { Horizon } from './Horizon'
-import { Instance } from './props'
 import { ModelBoundary } from './ModelBoundary'
 import { Sky } from './Sky'
 import { Water } from './Water'
@@ -27,7 +26,8 @@ import { Ball } from './Ball'
 import { Paltas } from './Paltas'
 import { Hearts } from './Hearts'
 import { Dust } from './Dust'
-import { Essentials, ENV_URL, FOUNTAIN_URL } from './Essentials'
+import { Essentials, ENV_URL } from './Essentials'
+import { Fountain, Kiosk } from './Landmarks'
 import { AdaptiveQuality, TIERS } from './Quality'
 import { beginReveal } from './reveal'
 import { useStore } from '../store'
@@ -102,10 +102,11 @@ export function Scene({ reducedMotion = false }) {
       <Paving />
       <Horizon />
 
-      {/* Fuente en el centro de la plaza, con su chorro de agua */}
+      {/* Fuente en el centro de la plaza, con su chorro de agua, y kiosco de paltas */}
       <ModelBoundary fallback={null}>
         <Suspense fallback={null}>
-          <Instance url={FOUNTAIN_URL} position={[0, 0, 0]} targetH={2.6} />
+          <Fountain />
+          <Kiosk />
         </Suspense>
       </ModelBoundary>
       <FountainSpray position={[0, 0, 0]} reducedMotion={reducedMotion} />

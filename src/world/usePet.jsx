@@ -62,7 +62,7 @@ export function usePet(id, clips, cfg) {
 
   useEffect(() => {
     pets[id] = {
-      come: (x, z) => goTo('come', x, z, 9),
+      come: (x, z) => goTo('come', x, z, 16),
       fetch: (ball) => {
         goTo('fetch', ball.x, ball.z, 5)
         st.current.ball = ball

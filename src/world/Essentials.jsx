@@ -6,12 +6,12 @@ import { useStore } from '../store'
 import { ModelBoundary } from './ModelBoundary'
 import { AVATAR_MODEL_URL, AVATAR_WALK_URL, AVATAR_RUN_URL, AVATAR_JUMP_URL } from './AvatarModel'
 import { STATION_MODEL_URLS } from './StationModel'
+import { MODELS_URL } from './models'
 import { TREE_URLS, ROCK_URL } from './Scenery'
 import { GRASS_URL } from './Grass'
 
 // HDRI "park" (Poly Haven, CC0) a 512×256, desde el paquete @pmndrs/assets.
 export const ENV_URL = '/env/park.exr'
-export const FOUNTAIN_URL = '/Fountain.obj'
 
 // Lo que debe estar cargado ANTES de abrir el loader: lo que se ve al entrar. Las
 // mascotas y las flores (los archivos más pesados) no retienen la entrada.
@@ -22,7 +22,7 @@ const ESSENTIALS = [
   AVATAR_RUN_URL,
   AVATAR_JUMP_URL,
   ...STATION_MODEL_URLS,
-  FOUNTAIN_URL,
+  MODELS_URL,
   ...TREE_URLS,
   ROCK_URL,
   GRASS_URL,
@@ -76,7 +76,6 @@ function Essential({ url, mark }) {
   )
 }
 
-// El resto se precarga en su propio módulo; estos dos no tenían quién los pidiera
-// antes de montar el Canvas y llegaban últimos.
+// El resto se precarga en su propio módulo; este no tenía quién lo pidiera antes de
+// montar el Canvas y llegaba último.
 useEnvironment.preload({ files: ENV_URL })
-useLoader.preload(OBJLoader, FOUNTAIN_URL)

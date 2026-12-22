@@ -5,7 +5,7 @@ import * as THREE from 'three'
 import { useStore } from '../store'
 import { useT } from '../i18n'
 import { StationModel } from './StationModel'
-import { HouseLights, Letter, MONUMENTS } from './Monuments'
+import { Letter, MONUMENTS } from './Monuments'
 import { ModelBoundary } from './ModelBoundary'
 import { StationIcon } from './StationIcon'
 import { ease } from './damp'
@@ -135,17 +135,12 @@ export function StationMarker({ station, position, reducedMotion }) {
     >
       {/* Monumento propio (Monuments.jsx) o modelo descargado. Rebota al enfocar. */}
       <group ref={monRef}>
-        {Own ? (
-          <Own reducedMotion={reducedMotion} />
-        ) : (
-          <ModelBoundary fallback={<Monument kind={station.kind} color={station.color} />}>
-            <Suspense fallback={null}>
-              <StationModel id={station.id} />
-              {station.id === 'sobre' && <HouseLights />}
-              {station.id === 'contacto' && <Letter />}
-            </Suspense>
-          </ModelBoundary>
-        )}
+        <ModelBoundary fallback={<Monument kind={station.kind} color={station.color} />}>
+          <Suspense fallback={null}>
+            {Own ? <Own reducedMotion={reducedMotion} /> : <StationModel id={station.id} />}
+            {station.id === 'contacto' && <Letter />}
+          </Suspense>
+        </ModelBoundary>
       </group>
 
       {/* Faro emisivo (lo recoge el bloom) */}

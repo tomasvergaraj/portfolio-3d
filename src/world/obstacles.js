@@ -1,4 +1,5 @@
 import { STATIONS, stationPosition } from '../data/stations'
+import { KIOSK } from './kiosk'
 
 // Colisiones sin motor de física: cada cosa sólida es un círculo en el suelo. Quien
 // camina se desliza por el borde (collide) y, si va hacia un destino, lo rodea
@@ -46,6 +47,7 @@ export function setObstacles(key, list) {
 
 setObstacles('base', [
   { x: 0, z: 0, r: 2.6 }, // fuente
+  { x: KIOSK.x, z: KIOSK.z, r: KIOSK.r },
   ...STATIONS.flatMap((s) => {
     const [sx, , sz] = stationPosition(s.angle)
     return (FOOTPRINT[s.id] || [[0, 0, 1.2]]).map(([x, z, r]) => ({ x: sx + x, z: sz + z, r }))

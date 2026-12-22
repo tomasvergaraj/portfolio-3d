@@ -82,6 +82,24 @@ node scripts/simplify-skinned.mjs modelos-originales/avatar.glb public/avatar-v2
 
 Si reemplazas un archivo de `public/`, cámbiale el nombre (`-v2`, `-v3`…): el navegador guarda en caché por URL.
 
+### Monumentos en Blender
+
+La casa, la fuente, el escritorio, el taller, la torre y el kiosco salen de `scripts/blender/monumentos.py`, que los modela y les hornea la sombra de contacto. No hace falta abrir Blender: se instala como módulo de Python.
+
+```bash
+python3 -m venv .venv-blender
+```
+
+```bash
+.venv-blender/bin/pip install bpy
+```
+
+```bash
+PYTHON=.venv-blender/bin/python node scripts/monumentos.mjs
+```
+
+Los rótulos, las pantallas y las ventanas los pone el sitio: si cambias medidas, ajusta también `src/world/Monuments.jsx`.
+
 ## Buscadores y redes
 
 `scripts/static-html.mjs` arma, al compilar, el título, la descripción, los datos para compartir y una copia de todo el contenido en HTML para quien no ejecuta JavaScript. Sale de `src/data/`, así que no hay que mantenerlo aparte. Si cambia el dominio, edita `SITE_URL` en `src/data/profile.js`, `public/robots.txt` y `public/sitemap.xml`. La imagen para compartir es `public/og.jpg` (1200×630).

@@ -27,13 +27,6 @@ export const MATTE = new THREE.MeshStandardMaterial({
 // Colores de los modelos descargados, por nombre de material de cada archivo.
 const REMAP = {
   '/Tree.glb': { mat9: P.leaf, mat20: P.trunk },
-  '/House.glb': {
-    Main: P.roof,
-    Walls: P.cream,
-    Stone: P.stone,
-    Wood: P.trunk,
-    Wood_Light: P.wood,
-  },
   '/Resource_Rock_1.fbx': { Stone: P.stone },
 }
 

@@ -6,7 +6,6 @@ import { Instance, preloadModel } from './props'
 // modelo se auto-escala a esa altura y se apoya en el suelo. Si una estación no
 // está en el mapa, StationMarker usa su monumento propio (Monuments.jsx).
 const STATION_MODEL = {
-  sobre: { url: '/House.glb', h: 2.8 },
   contacto: { url: '/Mailbox.glb', h: 2.5 },
 }
 

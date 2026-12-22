@@ -15,6 +15,7 @@ import { setObstacles } from './obstacles'
 import { paltoSource } from './Palto'
 import { SEA_ROCKS } from './seaRocks'
 import { P } from './palette'
+import { KIOSK } from './kiosk'
 
 export const TREE_URLS = ['/Tree.glb']
 export const ROCK_URL = '/Resource_Rock_1.fbx'
@@ -232,8 +233,9 @@ export function Scenery() {
       })
     }
 
-    // La cancha queda despejada (se filtra al final para no cambiar el resto).
-    const clear = ({ position: [x, , z] }) => !(Math.abs(x - 11.5) < 2.3 && z > -1.3 && z < 6.8)
+    // La cancha y el kiosco quedan despejados (se filtra al final para no cambiar el resto).
+    const clear = ({ position: [x, , z] }) =>
+      !(Math.abs(x - 11.5) < 2.3 && z > -1.3 && z < 6.8) && Math.hypot(x - KIOSK.x, z - KIOSK.z) > KIOSK.r + 0.5
     return { trees, rocks, grass: grass.filter(clear), flowers: flowers.filter(clear) }
   }, [])
 

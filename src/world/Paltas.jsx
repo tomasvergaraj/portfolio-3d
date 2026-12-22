@@ -9,6 +9,7 @@ import { revealFactor } from './reveal'
 import { useStore } from '../store'
 import { pickSfx } from '../audio/sound'
 import { PALTAS } from '../data/achievements'
+import { hint } from './kiosk'
 
 // Paltas escondidas: se juntan al pasar por encima. Van detrás de los monumentos y en
 // los rincones que nadie visita; la primera está a la vista, para que se entienda.
@@ -25,7 +26,7 @@ const SPOTS = [
 const PICK_R = 1.05
 const GONE = 0.55 // s que tarda en irse
 
-function paltaGeometry() {
+export function paltaGeometry() {
   // Media palta con su cuesco, de pie y mirando a +z.
   return kit()
     .ball(0.3, P.leafDark, [0, 0, -0.03], [0.86, 1.2, 0.62])
@@ -52,6 +53,9 @@ export function Paltas({ reducedMotion }) {
     const t = state.clock.elapsedTime
     const { ready, active, found, mark, notify } = useStore.getState()
     let any = false
+    // Aviso del kiosco: suben por sobre los monumentos y crecen, para ver dónde están.
+    hint.t += Math.min(dt, 0.05)
+    const up = THREE.MathUtils.smoothstep(hint.t, 0, 0.5) * (1 - THREE.MathUtils.smoothstep(hint.t, hint.dur - 0.7, hint.dur)) || 0
     items.forEach((p, i) => {
       if (p.gone) p.gone += Math.min(dt, 0.05)
       else if (ready && !active && Math.hypot(playerPos.x - p.x, playerPos.z - p.z) < PICK_R) {
@@ -64,9 +68,9 @@ export function Paltas({ reducedMotion }) {
       const q = Math.min(p.gone / GONE, 1)
       if (q < 1) any = true
       const bob = reducedMotion ? 0 : Math.sin(t * 2 + i * 1.7) * 0.09
-      _o.position.set(p.x, p.y + bob + q * 1.5, p.z)
+      _o.position.set(p.x, p.y + bob + q * 1.5 + up * 4.2, p.z)
       _o.rotation.set(0, reducedMotion ? 0.4 : t * 1.3 + i + q * 9, 0.18)
-      _o.scale.setScalar(revealFactor(t, Math.hypot(p.x, p.z)) * (1 - q * q))
+      _o.scale.setScalar(revealFactor(t, Math.hypot(p.x, p.z)) * (1 - q * q) * (1 + up * 1.8))
       _o.updateMatrix()
       m.setMatrixAt(i, _o.matrix)
     })
