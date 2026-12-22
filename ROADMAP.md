@@ -121,12 +121,12 @@ Completada el 22 de diciembre de 2026.
 
 ---
 
-## Fase 5 · Contenido
+## Fase 5 · Contenido ✅
 
 | # | Mejora | Cómo quedó |
 | --- | --- | --- |
 | 5.1 | CV al día ✅ | Incluye Laudus, Nexo Factura y Hambuscador, con las fechas confirmadas. Se genera con `scripts/cv.mjs`. |
-| 5.2 | Una sola fuente para el 2D y el 3D | El 3D publica sus datos en `/contenido.json`. Falta que el portafolio 2D los use. |
+| 5.2 | Una sola fuente para el 2D y el 3D ✅ | El 3D publica sus datos en `/contenido.json` y el 2D los copia con `npm run sync`. |
 | 5.3 | Capturas y resultados ✅ | Los diez proyectos tienen captura. Los cuatro principales dicen en qué están hoy, con hechos comprobables. |
 
 **Fechas confirmadas:** Hospital Quillota–Petorca 2021–2026, Laudus desde 2026 y Nexo Software desde 2023.
@@ -160,6 +160,6 @@ Completada el 22 de diciembre de 2026.
 4. ~~Fase 3.~~ Lista.
 5. ~~Fase 4.~~ Lista.
 6. ~~5.1 y 5.3.~~ Listas.
-7. **5.2:** usar `contenido.json` en el portafolio 2D.
+7. ~~5.2.~~ Lista.
 
 **Lo que dejaría fuera por ahora:** motor de física, minijuegos, más mascotas o más efectos. Suman peso y no ayudan a que alguien entienda tu trabajo.

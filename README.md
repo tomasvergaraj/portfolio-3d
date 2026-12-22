@@ -92,7 +92,7 @@ Suma una entrada en `src/data/projects.js`, con su texto en `es` y `en`. Si tien
 
 ### Portafolio 2D
 
-El sitio publica sus datos en `/contenido.json`. El [portafolio 2D](https://github.com/tomasvergaraj/portfolio) puede tomarlos de ahí: así las fechas y los textos se editan una sola vez, en `src/data/`.
+El sitio publica sus datos en `/contenido.json`. El [portafolio 2D](https://github.com/tomasvergaraj/portfolio) los toma de ahí: edita `src/data/`, publica este sitio y ejecuta `npm run sync` en el repositorio del 2D.
 
 ### CV
 
