@@ -159,9 +159,9 @@ export const STATIONS = [
         <h1 className="ov-title">Construyo software con foco en usuarios reales.</h1>
         <p className="ov-lead">
           Hola, soy <strong>Tomás Vergara</strong>, desarrollador full-stack desde Quillota, Región
-          de Valparaíso. Fundé <strong>Nexo Software SpA</strong> para llevar software a medida y
-          productos SaaS a empresas, y trabajo como Full Stack Developer en el Hospital
-          Biprovincial Quillota–Petorca.
+          de Valparaíso. Trabajo como Full-Stack Developer en <strong>Laudus</strong> (ERP/POS
+          SaaS) y fundé <strong>Nexo Software SpA</strong>, donde desarrollo productos propios y
+          software a medida. He construido sistemas para salud pública, retail y pymes chilenas.
         </p>
         <p className="ov-lead">
           Me gustan los sistemas que funcionan de verdad y las interfaces que se sienten bien.
@@ -215,9 +215,28 @@ export const STATIONS = [
         <p className="ov-eyebrow">Proyectos</p>
         <h1 className="ov-title">Cosas que diseñé, programé y puse en línea.</h1>
         <p className="ov-lead" style={{ marginBottom: 26 }}>
-          Una selección. Productos reales, en uso, construidos de punta a punta.
+          Una selección de productos propios y trabajos para clientes, construidos de punta a punta.
         </p>
         <div className="proj-grid">
+          <div className="proj">
+            <div className="pj-top">
+              <ProjBadge src="/logo-nexofactura.png" />
+              <span className="pj-tag">SaaS · SII</span>
+            </div>
+            <h4>Nexo Factura</h4>
+            <p>
+              Facturación electrónica (DTE) para Chile: facturas, boletas y notas de crédito/débito
+              con timbre TED, firma XMLDSig y envío al SII. Multiempresa y en producción.
+            </p>
+            <div className="pj-stack">
+              <span>Java 21</span>
+              <span>Spring Boot 3</span>
+              <span>React</span>
+              <span>PostgreSQL</span>
+            </div>
+            <a className="pj-link" href="https://github.com/tomasvergaraj/nexo-factura" target="_blank" rel="noopener noreferrer">Ver repo →</a>
+          </div>
+
           <div className="proj">
             <div className="pj-top">
               <ProjBadge src="/logo-nexofitness.png" />
@@ -235,6 +254,44 @@ export const STATIONS = [
               <span>Docker</span>
             </div>
             <a className="pj-link" href="https://nexofitness.cl/" target="_blank" rel="noopener noreferrer">Ver proyecto →</a>
+          </div>
+
+          <div className="proj">
+            <div className="pj-top">
+              <ProjBadge src="/logo-nexopos.png" />
+              <span className="pj-tag">POS · Retail</span>
+            </div>
+            <h4>Nexo POS</h4>
+            <p>
+              Punto de venta para minimarkets que funciona sin internet: caja de escritorio con
+              Electron, app PWA en red local y panel de administración con reportes.
+            </p>
+            <div className="pj-stack">
+              <span>FastAPI</span>
+              <span>React</span>
+              <span>Electron</span>
+              <span>PostgreSQL</span>
+            </div>
+            <a className="pj-link" href="https://github.com/tomasvergaraj/minimarket-pos" target="_blank" rel="noopener noreferrer">Ver repo →</a>
+          </div>
+
+          <div className="proj">
+            <div className="pj-top">
+              <ProjBadge src="/logo-navaxa.svg" />
+              <span className="pj-tag">SaaS · IA</span>
+            </div>
+            <h4>Navaxa</h4>
+            <p>
+              SaaS para barberías: CRM con historial visual de cortes, agenda con disponibilidad
+              real, comisiones por barbero y recomendación del próximo corte con IA.
+            </p>
+            <div className="pj-stack">
+              <span>Next.js</span>
+              <span>Prisma</span>
+              <span>PostgreSQL</span>
+              <span>Turborepo</span>
+            </div>
+            <a className="pj-link" href="https://github.com/tomasvergaraj/navaxa" target="_blank" rel="noopener noreferrer">Ver repo →</a>
           </div>
 
           <div className="proj">
@@ -315,24 +372,6 @@ export const STATIONS = [
 
           <div className="proj">
             <div className="pj-top">
-              <ProjBadge src="/logo-nexopos.png" />
-              <span className="pj-tag">Escritorio</span>
-            </div>
-            <h4>Minimarket POS</h4>
-            <p>
-              Punto de venta de escritorio para minimarket: ventas, inventario y boletas, con
-              operación offline. Multiplataforma con Electron.
-            </p>
-            <div className="pj-stack">
-              <span>Electron</span>
-              <span>React</span>
-              <span>TypeScript</span>
-            </div>
-            <a className="pj-link" href="https://github.com/tomasvergaraj/minimarket-pos" target="_blank" rel="noopener noreferrer">Ver repo →</a>
-          </div>
-
-          <div className="proj">
-            <div className="pj-top">
               <ProjBadge src="/logo-fertomart.svg" />
               <span className="pj-tag">Landing</span>
             </div>
@@ -405,6 +444,8 @@ export const STATIONS = [
             <div className="chips">
               <span className="chip lead">Node.js</span>
               <span className="chip lead">FastAPI</span>
+              <span className="chip lead">Spring Boot</span>
+              <span className="chip">Java</span>
               <span className="chip">Python</span>
               <span className="chip">Express</span>
             </div>
@@ -434,7 +475,8 @@ export const STATIONS = [
             <h4>Integraciones</h4>
             <div className="chips">
               <span className="chip">Whisper · OCR</span>
-              <span className="chip">OpenAI API</span>
+              <span className="chip">OpenAI · Claude API</span>
+              <span className="chip">SII · DTE</span>
               <span className="chip">Transbank · Webpay</span>
               <span className="chip">WhatsApp</span>
             </div>
@@ -459,13 +501,22 @@ export const STATIONS = [
         <h1 className="ov-title">Dónde he estado construyendo.</h1>
         <div className="timeline" style={{ marginTop: 24 }}>
           <div className="exp">
+            <div className="when">Actualidad</div>
+            <div>
+              <h4>Full-Stack Developer</h4>
+              <div className="org">Laudus</div>
+              <p>Desarrollo full-stack en un ERP/POS SaaS.</p>
+            </div>
+          </div>
+          <div className="exp">
             <div className="when">2026 — Presente</div>
             <div>
               <h4>Fundador &amp; Desarrollador Full-stack</h4>
               <div className="org">Nexo Software SpA</div>
               <p>
                 Empresa de software a medida y productos SaaS propios. Diseño, desarrollo y operación
-                de plataformas; lancé Nexo Fitness como primer producto.
+                de plataformas. Lancé Nexo Fitness como primer producto; hoy también están Nexo POS,
+                NexoCotiza y Nexo Factura, que ya emite documentos ante el SII.
               </p>
             </div>
           </div>
@@ -489,9 +540,9 @@ export const STATIONS = [
             </div>
           </div>
           <div className="exp">
-            <div className="when">Antes</div>
+            <div className="when">2017 — 2019</div>
             <div>
-              <h4>Técnico Superior en Informática</h4>
+              <h4>Técnico Superior en TIC</h4>
               <div className="org">CFT PUCV</div>
               <p>Base técnica en programación, redes y soporte.</p>
             </div>
