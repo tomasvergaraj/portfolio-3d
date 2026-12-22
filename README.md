@@ -58,6 +58,20 @@ La infraestructura ya está lista en `src/world/AvatarModel.jsx` (soporta `.glb`
 
 > **Formato:** prefiere **glTF/GLB** (ligero). Si usas **FBX**, debe ser **7.x** — el `FBXLoader` de three **no** soporta FBX 6100. Desde Mixamo, descarga como "FBX Binary" (es 7.x) o convierte a `.glb`.
 
+### Modelos livianos y originales
+
+`public/` solo tiene lo que el sitio usa. Las versiones completas (malla sin reducir, texturas PNG, FBX) están en `modelos-originales/`, que no se publica. Para regenerar una versión liviana:
+
+```bash
+npm i --no-save sharp
+```
+
+```bash
+node scripts/simplify-skinned.mjs modelos-originales/avatar.glb public/avatar-v2.glb 16000
+```
+
+Si reemplazas un archivo de `public/`, cámbiale el nombre (`-v2`, `-v3`…): el navegador guarda en caché por URL.
+
 ## Estructura
 
 ```

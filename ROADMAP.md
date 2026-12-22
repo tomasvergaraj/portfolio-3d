@@ -8,15 +8,15 @@ Diagnóstico y plan al 22 de diciembre de 2026.
 
 Mediciones en el build y el servidor local, a 1280×800. El entorno de medición no tiene GPU, así que **no hay cifras de fps**: hay que tomarlas en un equipo y un celular reales antes de empezar la fase 1.
 
-| Métrica | Hoy | Objetivo |
-| --- | --- | --- |
-| Descarga inicial sin comprimir | 17,9 MB | menos de 5 MB |
-| Triángulos por frame (con sombras) | 1.018.000 | menos de 150.000 |
-| Draw calls por frame | 479 | menos de 120 |
-| Triángulos del avatar | 272.412 | 15.000 a 20.000 |
-| Triángulos de Chanel | 144.672 | 10.000 a 15.000 |
-| Si falla el HDRI | ~~página en blanco~~ resuelto en la fase 0 | el mundo carga igual |
-| fps en escritorio / celular de gama media | sin medir | 60 / 30 o más |
+| Métrica | Inicio | Tras la fase 1 | Objetivo |
+| --- | --- | --- | --- |
+| Descarga inicial sin comprimir | 17,9 MB | **4,4 MB** | menos de 5 MB |
+| Triángulos por frame (con sombras) | 1.018.000 | **222.000** | menos de 150.000 (pendiente) |
+| Draw calls por frame | 479 | **115** | menos de 120 |
+| Triángulos del avatar | 272.412 | **16.000** | 15.000 a 20.000 |
+| Triángulos de Chanel | 144.672 | **11.000** | 10.000 a 15.000 |
+| Si falla el HDRI | página en blanco | **el mundo carga igual** | el mundo carga igual |
+| fps en escritorio / celular de gama media | sin medir | sin medir | 60 / 30 o más |
 
 **Tamaño:** S = cambio puntual · M = varios archivos · L = rediseño o trabajo de modelos.
 
@@ -37,22 +37,22 @@ Completada el 22 de diciembre de 2026.
 
 ---
 
-## Fase 1 · Rendimiento: la base de la fluidez
+## Fase 1 · Rendimiento: la base de la fluidez ✅
 
-Ninguna animación se ve fluida si el equipo no alcanza a dibujarla. **Es la fase con mejor retorno.**
+Implementada el 22 de diciembre de 2026. **Falta medir los fps en un computador y un celular reales.**
 
-| # | Mejora | Detalle | Tamaño |
-| --- | --- | --- | --- |
-| 1.1 | **Simplificar el avatar y Chanel** | Reducir la malla y conservar el detalle en el mapa de normales. `gltf-transform` y `meshoptimizer` ya están instalados. Revisar las deformaciones al caminar y saltar. | M |
-| 1.2 | **Unir las piezas del computador de Proyectos** | Son 83 mallas para 1.052 triángulos: 164 draw calls, un tercio del total. Unirlas por material las deja en unas 8. | S |
-| 1.3 | **Unir o instanciar el resto** | Fuente (64 draw calls), torre (42), faroles (40) y camino (35). | M |
-| 1.4 | **Aligerar los archivos** | Pascual de FBX (4,6 MB) a GLB; texturas PNG a WebP o KTX2; `logo.png` pesa 955 KB y se muestra a 34–60 px. | M |
-| 1.5 | **Cargar por etapas** | Primero isla, avatar y estaciones; las mascotas y los detalles, después de entrar. | M |
-| 1.6 | **Calidad adaptativa** | `PerformanceMonitor` de drei con tres niveles: resolución, sombras y efectos. En móvil, partir sin profundidad de campo y con sombras de 1024. | M |
-| 1.7 | **Pausar lo que no se ve** | Con un panel abierto, el mundo se sigue dibujando a máxima calidad bajo un desenfoque, que además es costoso. Congelarlo o bajar la frecuencia. | S |
-| 1.8 | **Borrar lo que no se usa** | `rover.glb` (3,7 MB), `DogModel.jsx`, `Lighthouse.glb`, `TownCenter.glb` y `Grass.glb`. No frenan la carga, pero se publican. | S |
+| # | Mejora | Cómo quedó |
+| --- | --- | --- |
+| 1.1 | Avatar y mascotas | Mallas reducidas sin perder esqueleto ni textura: avatar 272K → 16K triángulos, Chanel 145K → 11K, Pascual y Bruna 10K → 5K. |
+| 1.2 | Computador de Proyectos | De 83 mallas a una por tipo de material. |
+| 1.3 | Resto del mundo | Todos los modelos fijos se unen al cargar (`mergeStatic.js`). Árboles, rocas y camino se dibujan en grupo. |
+| 1.4 | Archivos | Pascual pasó de FBX a GLB y las texturas, a WebP. El logo bajó de 955 KB a 4 KB. |
+| 1.5 | Carga por etapas | Las mascotas empiezan a descargarse cuando lo esencial ya llegó. |
+| 1.6 | Calidad adaptativa | Tres niveles (`Quality.jsx`). Los celulares y equipos modestos parten en el medio; si los fps bajan de 45 de forma sostenida, baja un nivel. |
+| 1.7 | Pausa | Con un panel o el menú de secciones abierto, el mundo deja de dibujarse a los 1,6 s. |
+| 1.8 | Limpieza | Borrados `rover.glb`, `Lighthouse.glb`, `TownCenter.glb`, `Grass.glb` y `DogModel.jsx`. Los originales pesados están en `modelos-originales/`, que no se publica. |
 
-**Listo cuando:** se cumplan los objetivos de la tabla inicial y haya fps medidos en un celular real.
+**Pendiente:** el objetivo de 150.000 triángulos. Lo que queda está repartido: avatar (32K con su sombra), pasto (31K), mascotas (42K), agua (18K) y camino (15K). Conviene seguir solo si las mediciones reales lo piden.
 
 ---
 
@@ -141,7 +141,7 @@ El objetivo: que un reclutador encuentre tu trabajo en 10 segundos y que quien q
 ## Orden recomendado
 
 1. ~~Fase 0 completa.~~ Lista.
-2. **1.1 a 1.4:** quitan la mayor parte del peso.
+2. ~~Fase 1.~~ Lista; falta medir fps en equipos reales.
 3. **2.1, 2.2 y 2.4, más 3.2:** el cambio más notorio en fluidez y aspecto.
 4. **4.1 a 4.5 y 4.7:** navegación.
 5. **4.6 y 5.3:** fichas de proyecto, lo que más pesa para que te contacten.
