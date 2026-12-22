@@ -2,6 +2,7 @@ import React, { Suspense, useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { useReducedMotion } from 'motion/react'
 import { Scene } from './world/Scene'
+import { TIERS } from './world/Quality'
 import { Hud } from './ui/Hud'
 import { Joystick } from './ui/Joystick'
 import { SectionMenu } from './ui/SectionMenu'
@@ -28,6 +29,7 @@ export default function App() {
   const [menu, setMenu] = useState(false)
   const openStation = useStore((s) => s.open)
   const visited = useStore((s) => s.visited)
+  const quality = useStore((s) => s.quality)
 
   // Logro de exploración: al visitar (abrir) las 5 secciones se desbloquea una
   // vez por sesión, con su toast, una ráfaga de confeti y la fanfarria. Idea del
@@ -52,7 +54,7 @@ export default function App() {
     <>
       <Canvas
         shadows="soft"
-        dpr={[1, 1.5]}
+        dpr={TIERS[quality].dpr}
         camera={{ position: [0, 12.5, 22], fov: 42, near: 0.1, far: 220 }}
         gl={{ antialias: false, powerPreference: 'high-performance' }}
         onPointerMissed={() => {

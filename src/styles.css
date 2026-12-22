@@ -1446,3 +1446,11 @@ body.has-touch .desk-only {
     display: none;
   }
 }
+
+/* En pantallas táctiles, desenfocar en vivo lo que hay detrás del HUD obliga a
+   recomponer cada cuadro. Los fondos ya son casi opacos: se quita. Los overlays a
+   pantalla completa lo conservan, porque detrás de ellos el mundo está pausado. */
+.has-touch :not(.overlay-bg):not(.sheet-bg) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

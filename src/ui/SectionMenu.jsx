@@ -6,7 +6,7 @@ import { useMenuOverlay } from './useMenuOverlay'
 
 export function SectionMenu({ openMenu, setOpenMenu, onPick }) {
   // Mientras el menú está abierto, oculta las etiquetas flotantes del mundo 3D.
-  useMenuOverlay(openMenu)
+  useMenuOverlay(openMenu, true)
   return (
     <AnimatePresence>
       {openMenu && (

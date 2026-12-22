@@ -1,5 +1,14 @@
 import { create } from 'zustand'
 
+// Nivel gráfico inicial: los equipos táctiles o modestos parten en 'medium'. De ahí
+// solo baja, si los fps no alcanzan (ver world/Quality.jsx).
+const initialQuality = () => {
+  if (typeof window === 'undefined') return 'high'
+  const touch = window.matchMedia?.('(pointer: coarse)').matches
+  const modest = (navigator.deviceMemory ?? 8) <= 4 || (navigator.hardwareConcurrency ?? 8) <= 4
+  return touch || modest ? 'medium' : 'high'
+}
+
 // Estado compartido entre el mundo 3D (que escribe la proximidad) y la
 // interfaz React (que reacciona). Mantener esto fuera de los componentes
 // evita re-renderizar el lienzo en cada frame.
@@ -29,6 +38,10 @@ export const useStore = create((set, get) => ({
   // Mientras sea > 0, el mundo 3D oculta las etiquetas flotantes que, al dibujarse
   // con <Html> en el DOM, se colarían por encima de cualquier menú.
   menusOpen: 0,
+  // de esos, cuántos tapan TODA la pantalla: con ellos el mundo deja de redibujarse.
+  coversOpen: 0,
+  // nivel gráfico: 'high' | 'medium' | 'low'
+  quality: initialQuality(),
 
   setNearby: (id) => {
     if (get().nearby !== id) set({ nearby: id })
@@ -56,8 +69,14 @@ export const useStore = create((set, get) => ({
     if (get().focusPet !== null) set({ focusPet: null })
   },
   // Registro de menús/overlays abiertos (par enter/exit, robusto a menús simultáneos).
-  enterMenu: () => set((s) => ({ menusOpen: s.menusOpen + 1 })),
-  exitMenu: () => set((s) => ({ menusOpen: Math.max(0, s.menusOpen - 1) })),
+  enterMenu: (covers = false) =>
+    set((s) => ({ menusOpen: s.menusOpen + 1, coversOpen: s.coversOpen + (covers ? 1 : 0) })),
+  exitMenu: (covers = false) =>
+    set((s) => ({
+      menusOpen: Math.max(0, s.menusOpen - 1),
+      coversOpen: Math.max(0, s.coversOpen - (covers ? 1 : 0)),
+    })),
+  setQuality: (quality) => set({ quality }),
 }))
 
 // En desarrollo, exponemos el store para que el script de captura (Playwright)

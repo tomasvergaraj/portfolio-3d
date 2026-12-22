@@ -22,6 +22,7 @@ import { Lanterns } from './Lanterns'
 import { Confetti } from './Confetti'
 import { Dust } from './Dust'
 import { Essentials, ENV_URL, FOUNTAIN_URL } from './Essentials'
+import { AdaptiveQuality, TIERS } from './Quality'
 import { beginReveal } from './reveal'
 import { useStore } from '../store'
 import { STATIONS, stationPosition } from '../data/stations'
@@ -33,6 +34,16 @@ export function Scene({ reducedMotion = false }) {
   useEffect(() => {
     if (import.meta.env?.DEV && typeof window !== 'undefined') window.__gl = gl
   }, [gl])
+  const { shadow } = TIERS[useStore((s) => s.quality)]
+  // El mapa de sombras no cambia de tamaño solo: hay que descartar el anterior.
+  useEffect(() => {
+    const s = keyLight.current.shadow
+    s.map?.dispose()
+    s.map = null
+  }, [shadow])
+  // Las mascotas empiezan a descargarse cuando lo esencial ya llegó, para no
+  // competir por la conexión.
+  const petsIn = useStore((s) => s.progress >= 100 || s.ready)
   // Arranca el reveal de entrada cuando el mundo queda listo (los props brotan).
   useFrame((state) => {
     if (useStore.getState().ready) beginReveal(state.clock.elapsedTime)
@@ -56,7 +67,7 @@ export function Scene({ reducedMotion = false }) {
         intensity={1.7}
         color="#fff1d4"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[shadow, shadow]}
         shadow-bias={-0.0005}
         shadow-camera-near={1}
         shadow-camera-far={82}
@@ -114,21 +125,14 @@ export function Scene({ reducedMotion = false }) {
 
       {/* Mascotas que deambulan por la isla: Pascual (gato), Bruna (perra) y
           Chanel (gata) */}
-      <ModelBoundary fallback={null}>
-        <Suspense fallback={null}>
-          <Pascual />
-        </Suspense>
-      </ModelBoundary>
-      <ModelBoundary fallback={null}>
-        <Suspense fallback={null}>
-          <Bruna />
-        </Suspense>
-      </ModelBoundary>
-      <ModelBoundary fallback={null}>
-        <Suspense fallback={null}>
-          <Chanel />
-        </Suspense>
-      </ModelBoundary>
+      {petsIn &&
+        [Pascual, Bruna, Chanel].map((Pet, i) => (
+          <ModelBoundary key={i} fallback={null}>
+            <Suspense fallback={null}>
+              <Pet />
+            </Suspense>
+          </ModelBoundary>
+        ))}
       <Dust />
 
       {/* Motas que flotan en el aire y captan la luz: dan vida y un aire cálido
@@ -165,6 +169,7 @@ export function Scene({ reducedMotion = false }) {
       )}
 
       <Effects />
+      <AdaptiveQuality />
     </>
   )
 }
