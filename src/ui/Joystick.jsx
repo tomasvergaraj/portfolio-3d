@@ -1,7 +1,7 @@
-import React, { useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { touch } from '../controls/input'
 import { useStore } from '../store'
-import { STATIONS } from '../data/stations'
+import { useT } from '../i18n'
 
 const MAX = 46 // radio de desplazamiento del stick en px
 
@@ -10,9 +10,8 @@ export function Joystick() {
   const [stick, setStick] = useState({ x: 0, y: 0 })
   const dragging = useRef(false)
 
-  const nearby = useStore((s) => s.nearby)
-  const open = useStore((s) => s.open)
-  const station = STATIONS.find((s) => s.id === nearby)
+  const t = useT()
+  const playing = useStore((s) => s.entered && s.ready && !s.active)
 
   const update = (e) => {
     if (!dragging.current || !padRef.current) return
@@ -48,33 +47,27 @@ export function Joystick() {
     touch.boost = false
   }
 
-  return (
-    <>
-      <div
-        ref={padRef}
-        className="joystick touch-only"
-        onPointerDown={start}
-        onPointerMove={update}
-        onPointerUp={end}
-        onPointerCancel={end}
-        role="application"
-        aria-label="Control de movimiento"
-      >
-        <div
-          className="stick"
-          style={{ transform: `translate(calc(-50% + ${stick.x}px), calc(-50% + ${stick.y}px))` }}
-        />
-      </div>
+  // Si un panel lo oculta mientras se arrastra, no debe quedar caminando solo.
+  useEffect(() => {
+    if (!playing) end()
+  }, [playing])
 
-      <button
-        className="touch-act touch-only"
-        disabled={!station}
-        style={{ opacity: station ? 1 : 0.4 }}
-        onClick={() => station && open(station.id)}
-        aria-label={station ? `Entrar a ${station.name}` : 'Acércate a un punto'}
-      >
-        {station ? 'Entrar' : '·'}
-      </button>
-    </>
+  if (!playing) return null
+  return (
+    <div
+      ref={padRef}
+      className="joystick touch-only"
+      onPointerDown={start}
+      onPointerMove={update}
+      onPointerUp={end}
+      onPointerCancel={end}
+      role="application"
+      aria-label={t.joystick}
+    >
+      <div
+        className="stick"
+        style={{ transform: `translate(calc(-50% + ${stick.x}px), calc(-50% + ${stick.y}px))` }}
+      />
+    </div>
   )
 }

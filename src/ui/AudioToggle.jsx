@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useStore } from '../store'
+import { useT } from '../i18n'
 import { startAudio, blip, chord, setMuted } from '../audio/sound'
 
 // Arranca el audio tras el primer gesto, dispara SFX según el estado del mundo
@@ -12,6 +13,7 @@ export function AudioToggle() {
       return false
     }
   })
+  const t = useT()
   const nearby = useStore((s) => s.nearby)
   const active = useStore((s) => s.active)
 
@@ -48,9 +50,9 @@ export function AudioToggle() {
   return (
     <button
       onClick={() => setMutedState((m) => !m)}
-      aria-label={muted ? 'Activar sonido' : 'Silenciar'}
-      title={muted ? 'Activar sonido' : 'Silenciar'}
-      className="audio-btn"
+      aria-label={muted ? t.unmute : t.mute}
+      title={muted ? t.unmute : t.mute}
+      className="icon-btn"
     >
       {muted ? (
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

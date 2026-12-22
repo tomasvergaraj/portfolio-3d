@@ -2,7 +2,7 @@ import * as THREE from 'three'
 
 // Paleta del mundo: diez colores y un solo tipo de material (mate, de caras planas).
 // Los colores intensos quedan reservados para lo interactivo: los faros de las
-// estaciones, que salen de data/stations.jsx.
+// estaciones, que salen de data/stations.js.
 export const P = {
   leaf: '#7fae52',
   leafDark: '#3f6f3c', // follaje del palto

@@ -19,9 +19,9 @@ import { ToneMappingMode } from 'postprocessing'
 // Postproceso: SMAA suaviza bordes (el Canvas va sin antialias), el bloom prende sobre
 // lo que emite luz, el tone mapping cuida las luces altas y un gradeo leve con viñeta
 // suave cierra la imagen.
-// Con un panel o menú a pantalla completa, el mundo queda detrás de un desenfoque:
-// se dibuja lo justo para que la cámara llegue a la estación y después se conserva
-// el último cuadro. Así el panel se desplaza sin competir con la escena.
+// Cuando la hoja del celular tapa el mundo (`covered`), se dibuja lo justo para que la
+// cámara llegue a la estación y después se conserva el último cuadro. Así el panel se
+// desplaza sin competir con la escena.
 const FREEZE_AFTER = 1.6 // s de simulación
 
 export function Effects() {
@@ -35,9 +35,8 @@ export function Effects() {
   const focus = useRef(new THREE.Vector3(0, 1.3, 6))
   useFrame((_, dt) => {
     focus.current.set(playerPos.x, playerPos.y + 0.8, playerPos.z)
-    const { active, coversOpen, ready } = useStore.getState()
-    const covered = ready && (active !== null || coversOpen > 0)
-    freeze.current.t = covered ? freeze.current.t + Math.min(dt, 0.05) : 0
+    const { covered, ready } = useStore.getState()
+    freeze.current.t = ready && covered ? freeze.current.t + Math.min(dt, 0.05) : 0
   })
   useLayoutEffect(() => {
     const c = composer.current

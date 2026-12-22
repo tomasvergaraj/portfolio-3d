@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useStore } from '../store'
+import { useT } from '../i18n'
 import { EASE } from './motion'
 
 // Toast de logro desbloqueado: aparece una vez cuando el visitante ha abierto
@@ -11,6 +12,7 @@ import { EASE } from './motion'
 const DISMISS_MS = 5600
 
 export function Achievement() {
+  const t = useT()
   const n = useStore((s) => s.achievementN)
   const [show, setShow] = useState(false)
 
@@ -43,8 +45,8 @@ export function Achievement() {
               </svg>
             </span>
             <span className="ach-text">
-              <small>Logro desbloqueado</small>
-              <b>Explorador — visitaste las 5 secciones</b>
+              <small>{t.unlockedToast}</small>
+              <b>{t.unlockedText}</b>
             </span>
           </motion.div>
         )}

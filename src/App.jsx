@@ -3,19 +3,30 @@ import { Canvas } from '@react-three/fiber'
 import { useReducedMotion } from 'motion/react'
 import { Scene } from './world/Scene'
 import { TIERS } from './world/Quality'
+import { Cover } from './ui/Cover'
 import { Hud } from './ui/Hud'
 import { Joystick } from './ui/Joystick'
-import { SectionMenu } from './ui/SectionMenu'
 import { StationPanel } from './ui/StationPanel'
-import { Loader } from './ui/Loader'
 import { Notification } from './ui/Notification'
 import { Achievement } from './ui/Achievement'
+import { TOUCH, useMedia } from './ui/useMedia'
 import { useKeyboard } from './controls/useKeyboard'
 import { useKonami } from './controls/useKonami'
 import { useDeepLinks } from './useDeepLinks'
 import { fanfare } from './audio/sound'
 import { useStore } from './store'
 import { STATIONS } from './data/stations'
+
+// Sin WebGL 2 no hay isla, pero la portada y las secciones funcionan igual.
+function hasWebgl() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2')
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    return !!gl
+  } catch {
+    return false
+  }
+}
 
 export default function App() {
   useKeyboard()
@@ -26,10 +37,10 @@ export default function App() {
     fanfare()
   })
   const reduce = useReducedMotion()
-  const [menu, setMenu] = useState(false)
-  const openStation = useStore((s) => s.open)
+  const [webgl] = useState(hasWebgl)
   const visited = useStore((s) => s.visited)
   const quality = useStore((s) => s.quality)
+  const touch = useMedia(TOUCH)
 
   // Logro de exploración: al visitar (abrir) las 5 secciones se desbloquea una
   // vez por sesión, con su toast, una ráfaga de confeti y la fanfarria. Idea del
@@ -43,38 +54,34 @@ export default function App() {
     fanfare()
   }, [visited])
 
-  // Detección de dispositivo táctil para mostrar el joystick.
+  // Muestra los controles táctiles (joystick) o los de teclado; ver styles.css.
   useEffect(() => {
-    const coarse =
-      window.matchMedia?.('(pointer: coarse)').matches || 'ontouchstart' in window
-    if (coarse) document.body.classList.add('has-touch')
-  }, [])
+    document.body.classList.toggle('has-touch', touch)
+  }, [touch])
 
   return (
     <>
-      <Canvas
-        shadows="soft"
-        dpr={TIERS[quality].dpr}
-        camera={{ position: [0, 12.5, 22], fov: 42, near: 0.1, far: 220 }}
-        gl={{ antialias: false, powerPreference: 'high-performance' }}
-        onPointerMissed={() => {
-          const s = useStore.getState()
-          s.close()
-          s.clearFocusPet()
-        }}
-      >
-        <Suspense fallback={null}>
-          <Scene reducedMotion={reduce} />
-        </Suspense>
-      </Canvas>
+      {webgl && (
+        <Canvas
+          aria-hidden="true"
+          shadows="soft"
+          dpr={TIERS[quality].dpr}
+          camera={{ position: [0, 12.5, 22], fov: 42, near: 0.1, far: 260 }}
+          gl={{ antialias: false, powerPreference: 'high-performance' }}
+          onPointerMissed={() => useStore.getState().clearFocusPet()}
+        >
+          <Suspense fallback={null}>
+            <Scene reducedMotion={reduce} />
+          </Suspense>
+        </Canvas>
+      )}
 
-      <Hud onOpenMenu={() => setMenu(true)} />
+      <Cover webgl={webgl} />
+      <Hud webgl={webgl} />
+      <StationPanel />
+      <Joystick />
       <Notification />
       <Achievement />
-      <Joystick />
-      <SectionMenu openMenu={menu} setOpenMenu={setMenu} onPick={openStation} />
-      <StationPanel />
-      <Loader />
     </>
   )
 }

@@ -1,78 +1,96 @@
 import React from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useStore } from '../store'
+import { useProfile, useT } from '../i18n'
 import { EASE } from './motion'
-import { STATIONS } from '../data/stations'
 import { Minimap } from './Minimap'
 import { Achievements } from './Achievements'
 import { AudioToggle } from './AudioToggle'
+import { Nav } from './Nav'
+import { Help } from './Help'
+import { LangButton } from './Cover'
 
-export function Hud({ onOpenMenu }) {
+// Tras un clic con el mouse el foco no se queda en el botón: si no, la barra
+// espaciadora volvería a pulsarlo en vez de saltar.
+const releaseFocus = (e) => {
+  if (e.detail > 0) e.target.closest('button')?.blur()
+}
+
+export function Hud({ webgl }) {
+  const t = useT()
+  const p = useProfile()
+  const entered = useStore((s) => s.entered)
   const nearby = useStore((s) => s.nearby)
   const active = useStore((s) => s.active)
+  const ready = useStore((s) => s.ready)
   const open = useStore((s) => s.open)
+  const close = useStore((s) => s.close)
   const walked = useStore((s) => s.walked)
-  const station = STATIONS.find((s) => s.id === nearby)
-  const hidden = active !== null
+  if (!entered) return null
+  const playing = webgl && ready && !active
 
   return (
-    <div className="hud" aria-hidden={hidden}>
-      <div className="topbar">
+    <div className={`hud${active ? ' is-reading' : ''}`} onClick={releaseFocus}>
+      <header className="topbar">
         <div className="topbar-left">
-          <div className="brand">
-            <span className="logo">
-              <img src="/logo.webp" alt="Tomás Vergara" />
-            </span>
+          <button className="brand" onClick={close} aria-label={`${p.name} · ${t.backToWorld}`}>
+            <img src="/logo.webp" alt="" width="34" height="34" />
             <span className="who">
-              <b>Tomás Vergara</b>
-              <span>Desarrollador full-stack · Quillota</span>
+              <b>{p.name}</b>
+              <span>{p.role}</span>
             </span>
-          </div>
+          </button>
           <Achievements />
         </div>
+        <Nav />
         <div className="topbar-right">
+          <LangButton className="lang-btn" />
           <AudioToggle />
-          <button className="menu-btn" onClick={onOpenMenu}>
-            ☰ Secciones
-          </button>
+          <Help />
         </div>
-      </div>
+      </header>
 
-      {/* Pista de controles (escritorio) */}
-      <div className="hint desk-only">
-        <kbd>W</kbd>
-        <kbd>A</kbd>
-        <kbd>S</kbd>
-        <kbd>D</kbd>
-        <span>o clic en el suelo para moverte ·</span>
-        <kbd>Shift</kbd>
-        <span>para correr ·</span>
-        <kbd>Espacio</kbd>
-        <span>para saltar · acércate a un punto para entrar</span>
-      </div>
-
-      {!walked && !station && <p className="touch-hint touch-only">Toca el suelo para caminar</p>}
+      {/* Pista de controles: se va con el primer paso; después queda en el botón "?" */}
+      <AnimatePresence>
+        {playing && !walked && !nearby && (
+          <motion.p
+            className="hint"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1, transition: { delay: 2.4 } }}
+            exit={{ opacity: 0 }}
+          >
+            <span className="desk-only">
+              <kbd>W</kbd>
+              <kbd>A</kbd>
+              <kbd>S</kbd>
+              <kbd>D</kbd> {t.hintDesk}
+            </span>
+            <span className="touch-only">{t.hintTouch}</span>
+          </motion.p>
+        )}
+      </AnimatePresence>
 
       {/* Prompt de proximidad */}
       <AnimatePresence>
-        {station && !hidden && (
+        {playing && nearby && (
           <motion.button
-            key={station.id}
+            key={nearby}
             className="prompt"
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 14 }}
             transition={{ duration: 0.22, ease: EASE }}
-            onClick={() => open(station.id)}
+            onClick={() => open(nearby)}
           >
-            Entrar a <b>{station.name}</b>
+            <span>
+              {t.enter} <b>{t.sections[nearby]}</b>
+            </span>
             <kbd className="desk-only">E</kbd>
           </motion.button>
         )}
       </AnimatePresence>
 
-      {/* Minimapa / radar de navegación (esquina) */}
-      <Minimap />
+      {playing && <Minimap />}
     </div>
   )
 }

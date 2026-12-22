@@ -10,6 +10,7 @@ import { revealFactor } from './reveal'
 import { sampleWind } from './wind'
 import { worldState } from './worldState'
 import { RING_RADIUS } from '../data/stations'
+import { useT } from '../i18n'
 
 // Monumentos que cuentan algo de su sección. Miran a +z y se apoyan en y = 0.
 
@@ -171,11 +172,12 @@ function Desk() {
 }
 
 // ── Stack: taller donde una grúa apila los módulos ────────────────────────
+// Textos en src/i18n.js (`blocks`), de abajo hacia arriba; el último va colgando.
 const LAYERS = [
-  { text: 'Infraestructura', bg: '#4f7a43', fg: '#ffffff' },
-  { text: 'Datos', bg: P.cream, fg: P.ink },
-  { text: 'Backend', bg: '#7fae52', fg: '#1f2a1a' },
-  { text: 'Frontend', bg: '#b9cf8f', fg: '#1f2a1a' },
+  { bg: '#4f7a43', fg: '#ffffff' },
+  { bg: P.cream, fg: P.ink },
+  { bg: '#7fae52', fg: '#1f2a1a' },
+  { bg: '#b9cf8f', fg: '#1f2a1a' },
 ]
 const MOD = { w: 2.1, h: 0.56, d: 1.35 }
 const HUNG = { w: 1.5, h: 0.46, d: 1 }
@@ -183,19 +185,19 @@ const DECK_H = 0.16
 const HOOK_X = 0.25
 const ARM_Y = 3.95
 
-function workshopParts() {
+function workshopParts(text) {
   const k = kit()
   // Tarima de tablones
   for (let i = 0; i < 5; i++) k.box(3.3, DECK_H, 0.46, i % 2 ? P.wood : '#c69a6c', [0, 0, -0.98 + i * 0.49])
   const labels = []
-  LAYERS.forEach(({ bg, ...text }, i) => {
+  LAYERS.forEach(({ bg, fg }, i) => {
     const y = DECK_H + i * (MOD.h + 0.05)
     const x = HOOK_X + [0, 0.05, -0.04, 0.03][i]
     k.box(MOD.w, MOD.h, MOD.d, bg, [x, y, 0])
     k.box(MOD.w - 0.16, 0.05, MOD.d - 0.16, P.ink, [x, y + MOD.h, 0]) // junta
     const w = MOD.w * 0.86
     const h = MOD.h * 0.72
-    labels.push({ bg, ...text, w, h, at: [x, y + MOD.h / 2, MOD.d / 2 + 0.02] })
+    labels.push({ text: text[i], bg, fg, w, h, at: [x, y + MOD.h / 2, MOD.d / 2 + 0.02] })
   })
   // Grúa
   k.box(0.6, 0.3, 0.6, P.stone, [-1.3, 0, -0.55])
@@ -214,13 +216,14 @@ function workshopParts() {
     labels: signs(labels),
     block,
     blockLabel: signs([
-      { text: 'Integraciones', bg: P.ink, fg: P.cream, w: 1.34, h: 0.34, at: [0, HUNG.h / 2, HUNG.d / 2 + 0.02] },
+      { text: text[4], bg: P.ink, fg: P.cream, w: 1.34, h: 0.34, at: [0, HUNG.h / 2, HUNG.d / 2 + 0.02] },
     ]),
   }
 }
 
 function Workshop({ reducedMotion }) {
-  const { body, labels, block, blockLabel } = useMemo(workshopParts, [])
+  const { blocks } = useT()
+  const { body, labels, block, blockLabel } = useMemo(() => workshopParts(blocks), [blocks])
   const hung = useRef()
   useFrame(({ clock }) => {
     const t = reducedMotion ? 0 : clock.elapsedTime

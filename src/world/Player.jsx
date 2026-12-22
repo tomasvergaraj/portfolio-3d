@@ -12,6 +12,7 @@ import { sampleHeight } from './terrain'
 import { collide, steer } from './obstacles'
 import { AVATAR_R, WALK_LIMIT, cancelWalk, walkTarget } from './autopilot'
 import { ease, lerpAngle } from './damp'
+import { panelInset } from '../ui/panelInset'
 
 const SPEED = 6.4
 const SPRINT_MULT = 1.85 // velocidad al correr (Shift / joystick a fondo)
@@ -40,11 +41,12 @@ const GROUND_Y = 0.7
 
 const smooth = (p) => p * p * (3 - 2 * p)
 
-// Intro cinematográfica: la cámara arranca en una vista aérea amplia y vuela
-// hasta la posición de juego cuando el mundo queda listo.
-const INTRO_START_POS = new THREE.Vector3(0, 34, 46)
-const INTRO_LOOK = new THREE.Vector3(0, 2, 0)
-const INTRO_DUR = 2.8
+// Portada: la cámara mira la isla desde afuera, con un vaivén lento. Al entrar vuela
+// desde ahí hasta la posición de juego (o hasta la sección elegida).
+const COVER_R = 37
+const COVER_Y = 14.5
+const COVER_LOOK = new THREE.Vector3(0, 2.2, 0)
+const INTRO_DUR = 2.2
 
 // Cámara en reposo: tras unos segundos sin moverse, órbita lenta del mundo.
 const IDLE_DELAY = 12 // s sin moverse para empezar a orbitar
@@ -61,6 +63,8 @@ const SHOTS = {
   stack: { from: [5.6, 3.6, 8.6], look: [0, 2.3, 0] },
   contacto: { from: [-4.2, 3.4, 5.2], look: [0, 1.8, 0] },
 }
+// Cuánto del alto de la imagen ocupa un monumento en su plano, con algo de aire.
+const FILL = 0.78
 const DEFAULT_SHOT = { from: [0, 8, 8.6], look: [0, 2.4, 0] }
 
 // Al abrir una sección lejana (menú, minimapa, enlace) el avatar viaja también: se
@@ -78,6 +82,8 @@ const STATION_POS = STATIONS.map((s) => {
 const _camDesired = new THREE.Vector3()
 const _lookDesired = new THREE.Vector3()
 const _dir = { x: 0, z: 0 }
+const _from = new THREE.Vector3()
+const _fromLook = new THREE.Vector3()
 
 // Avatar de primitivas: sirve de fallback mientras carga el modelo 3D o si no
 // está disponible.
@@ -142,6 +148,7 @@ export function Player({ reducedMotion = false }) {
   // Espacio pulsado el frame anterior, para disparar el salto solo en el flanco.
   const prevJump = useRef(false)
   const intro = useRef({ started: false, t: 0 })
+  const shift = useRef({ x: 0, y: 0 }) // corrimiento de la imagen, en px
   const vel = useRef({ x: 0, z: 0 })
   const blocked = useRef(0) // s que el piloto automático lleva sin avanzar
   const openFor = useRef(0) // s con un panel abierto
@@ -156,9 +163,9 @@ export function Player({ reducedMotion = false }) {
     // dt puede dispararse tras un cambio de pestaña; lo acotamos.
     const d = Math.min(dt, 0.05)
 
-    const active = useStore.getState().active
-    const ready = useStore.getState().ready
-    // Congelar el control durante la carga y la intro de cámara.
+    const { active, entered } = useStore.getState()
+    // El juego parte cuando la isla está lista y el visitante dejó la portada.
+    const ready = useStore.getState().ready && entered
     const frozen = active !== null || !ready
     const input = readInput()
     const jumpHeld = !frozen && input.jump
@@ -263,8 +270,24 @@ export function Player({ reducedMotion = false }) {
     // hacia el monumento de esa estación (y vuelve al cerrar). El lookAt también
     // se interpola para que la transición entrar/salir no salte.
     const cam = state.camera
+    const { width: w, height: h } = state.size
     // En pantallas verticales la cámara se aleja, para que quepan los costados.
-    const pull = THREE.MathUtils.clamp(1.6 - cam.aspect * 0.6, 1, 1.35)
+    let pull = THREE.MathUtils.clamp(1.6 - cam.aspect * 0.6, 1, 1.35)
+    // Junto a un panel, el monumento tiene que caber en la parte libre.
+    if (station)
+      pull = THREE.MathUtils.clamp(Math.max(1.75 - ((w - panelInset.x) / h) * 0.6, (h / (h - panelInset.y)) * FILL), 1, 2.2)
+
+    // Corre la imagen para centrarla en lo que el panel (o el texto de la portada)
+    // deja libre, sin mover la cámara.
+    const wide = cam.aspect > 1
+    const sx = entered ? panelInset.x : wide ? -w * 0.36 : 0
+    const sy = entered ? panelInset.y : wide ? 0 : h * 0.46
+    const ks = entered ? ease(5, d) : 1
+    const off = shift.current
+    off.x += (sx - off.x) * ks
+    off.y += (sy - off.y) * ks
+    if (Math.abs(off.x) + Math.abs(off.y) > 0.5) cam.setViewOffset(w, h, off.x / 2, off.y / 2, w, h)
+    else if (cam.view?.enabled) cam.clearViewOffset()
 
     // Inactividad: cuenta el tiempo sin moverse (y sin panel/zoom) para orbitar.
     if (moving || active || petActive) idle.current.t = 0
@@ -317,30 +340,30 @@ export function Player({ reducedMotion = false }) {
     }
 
     if (!ready) {
-      // Durante la carga, mantenemos la vista aérea de la intro.
-      cam.position.copy(INTRO_START_POS)
-      lookAt.current.copy(INTRO_LOOK)
+      const a = -0.2 + (reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 0.1) * 0.2)
+      const r = COVER_R * (wide ? 1 : 1.35)
+      cam.position.set(Math.sin(a) * r, COVER_Y, Math.cos(a) * r)
+      lookAt.current.copy(COVER_LOOK)
       cam.lookAt(lookAt.current)
     } else if (reducedMotion && !introDone) {
-      // Movimiento reducido: sin vuelo de entrada. La cámara ya está en su lugar
-      // cuando el loader se desvanece.
+      // Movimiento reducido: sin vuelo de entrada.
       intro.current.t = INTRO_DUR
       cam.position.copy(_camDesired)
       lookAt.current.copy(_lookDesired)
       cam.lookAt(lookAt.current)
     } else if (intro.current.t < INTRO_DUR) {
-      // Vuelo de entrada: de la vista aérea a la posición de juego.
-      if (!intro.current.started) intro.current.started = true
+      // Vuelo de entrada: de la portada a la posición de juego.
+      if (!intro.current.started) {
+        intro.current.started = true
+        _from.copy(cam.position)
+        _fromLook.copy(lookAt.current)
+      }
       intro.current.t += Math.min(dt, 0.4) // tiempo real (acotado) → ~constante
       const p = smooth(Math.min(intro.current.t / INTRO_DUR, 1))
-      cam.position.lerpVectors(INTRO_START_POS, _camDesired, p)
-      // Barrido en arco: en vez de un dolly recto, la cámara entra curvando —se
-      // abre hacia un lado y se eleva en el punto medio del vuelo (pico en p=0.5)
-      // antes de asentarse. Da una entrada más cinematográfica.
-      const arc = Math.sin(p * Math.PI)
-      cam.position.x += arc * 15
-      cam.position.y += arc * 4.5
-      lookAt.current.lerpVectors(INTRO_LOOK, _lookDesired, p)
+      cam.position.lerpVectors(_from, _camDesired, p)
+      // En arco: se eleva un poco a medio camino antes de asentarse.
+      cam.position.y += Math.sin(p * Math.PI) * 4
+      lookAt.current.lerpVectors(_fromLook, _lookDesired, p)
       cam.lookAt(lookAt.current)
     } else {
       const ease = 1 - Math.pow(0.001, d) // suavizado estable ante saltos de dt

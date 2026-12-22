@@ -9,6 +9,18 @@ const initialQuality = () => {
   return touch || modest ? 'medium' : 'high'
 }
 
+// Idioma: ?lang= en la dirección manda; si no, el último elegido. Parte en español.
+const initialLang = () => {
+  if (typeof window === 'undefined') return 'es'
+  const asked = new URLSearchParams(window.location.search).get('lang')
+  if (asked === 'en' || asked === 'es') return asked
+  try {
+    return localStorage.getItem('nx-lang') === 'en' ? 'en' : 'es'
+  } catch {
+    return 'es'
+  }
+}
+
 // Estado compartido entre el mundo 3D (que escribe la proximidad) y la
 // interfaz React (que reacciona). Mantener esto fuera de los componentes
 // evita re-renderizar el lienzo en cada frame.
@@ -21,6 +33,11 @@ export const useStore = create((set, get) => ({
   _noticeN: 0,
   // id de la estación con el panel abierto, o null
   active: null,
+  // slug del proyecto con la ficha abierta (dentro de Proyectos), o null
+  project: null,
+  // true cuando el visitante dejó la portada (o llegó directo a una sección)
+  entered: false,
+  lang: initialLang(),
   // ids de las secciones ya abiertas (visitadas) en esta sesión. Cuando se
   // visitan todas, se desbloquea el logro de exploración (idea del folio de
   // Bruno Simon: recompensar el explorar el mundo entero).
@@ -36,12 +53,12 @@ export const useStore = create((set, get) => ({
   focusPet: null,
   // true desde el primer paso del avatar (oculta la pista táctil)
   walked: false,
-  // nº de menús/overlays de UI abiertos (menú de Secciones, popup de Logros…).
+  // nº de menús de la interfaz abiertos (Logros, Ayuda…).
   // Mientras sea > 0, el mundo 3D oculta las etiquetas flotantes que, al dibujarse
   // con <Html> en el DOM, se colarían por encima de cualquier menú.
   menusOpen: 0,
-  // de esos, cuántos tapan TODA la pantalla: con ellos el mundo deja de redibujarse.
-  coversOpen: 0,
+  // true si el panel abierto tapa casi todo el mundo: deja de redibujarse.
+  covered: false,
   // nivel gráfico: 'high' | 'medium' | 'low'
   quality: initialQuality(),
 
@@ -50,17 +67,27 @@ export const useStore = create((set, get) => ({
   },
   notify: (id) => set((s) => ({ notice: { id, n: s._noticeN + 1 }, _noticeN: s._noticeN + 1 })),
   clearNotice: () => set({ notice: null }),
-  open: (id) =>
+  // Abre una sección, y opcionalmente la ficha de un proyecto dentro de Proyectos.
+  open: (id, project = null) =>
     set((s) => ({
       active: id,
+      project,
+      entered: true,
       visited: s.visited.includes(id) ? s.visited : [...s.visited, id],
     })),
-  close: () => set({ active: null }),
-  toggle: (id) =>
-    set((s) => ({
-      active: s.active === id ? null : id,
-      visited: s.visited.includes(id) ? s.visited : [...s.visited, id],
-    })),
+  close: () => {
+    if (get().active !== null) set({ active: null, project: null, covered: false })
+  },
+  enter: () => set({ entered: true }),
+  setCovered: (covered) => {
+    if (get().covered !== covered) set({ covered })
+  },
+  setLang: (lang) => {
+    try {
+      localStorage.setItem('nx-lang', lang)
+    } catch {}
+    set({ lang })
+  },
   // Desbloquea el logro una sola vez (idempotente).
   unlockAchievement: () => set((s) => (s.achievementN === 0 ? { achievementN: 1 } : {})),
   setProgress: (p) => set({ progress: p }),
@@ -71,14 +98,9 @@ export const useStore = create((set, get) => ({
   clearFocusPet: () => {
     if (get().focusPet !== null) set({ focusPet: null })
   },
-  // Registro de menús/overlays abiertos (par enter/exit, robusto a menús simultáneos).
-  enterMenu: (covers = false) =>
-    set((s) => ({ menusOpen: s.menusOpen + 1, coversOpen: s.coversOpen + (covers ? 1 : 0) })),
-  exitMenu: (covers = false) =>
-    set((s) => ({
-      menusOpen: Math.max(0, s.menusOpen - 1),
-      coversOpen: Math.max(0, s.coversOpen - (covers ? 1 : 0)),
-    })),
+  // Registro de menús abiertos (par enter/exit, robusto a menús simultáneos).
+  enterMenu: () => set((s) => ({ menusOpen: s.menusOpen + 1 })),
+  exitMenu: () => set((s) => ({ menusOpen: Math.max(0, s.menusOpen - 1) })),
   setQuality: (quality) => set({ quality }),
 }))
 

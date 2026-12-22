@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { keys } from './input'
 import { useStore } from '../store'
+import { STATIONS } from '../data/stations'
 
 // True si el foco está en un campo editable (formulario de contacto, etc.).
 // Ahí el teclado pertenece al campo: hay que dejar pasar el espacio, w/a/s/d,
@@ -11,8 +12,11 @@ function isTypingTarget(el) {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable
 }
 
-// Escucha el teclado a nivel de ventana. Las teclas de movimiento alimentan
-// el set compartido; E/Enter abre la estación cercana y Escape cierra.
+const MOVE = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift']
+
+// Escucha el teclado a nivel de ventana. Las teclas de movimiento alimentan el set
+// compartido; E/Enter abre la estación cercana, 1 a 5 van directo a una sección y
+// Escape cierra.
 export function useKeyboard() {
   useEffect(() => {
     const down = (e) => {
@@ -21,15 +25,25 @@ export function useKeyboard() {
       // Mientras se escribe en un campo, el teclado es del campo. Sólo dejamos
       // pasar Escape (para poder cerrar el panel desde cualquier lugar).
       if (k !== 'escape' && isTypingTarget(e.target)) return
+      // Atajos del navegador (Ctrl+1, Alt+flecha…): no son nuestros.
+      if (e.ctrlKey || e.metaKey || e.altKey) return
 
-      // Acciones
-      if (k === 'escape') {
-        useStore.getState().close()
-        return
-      }
-      if (k === 'e' || k === 'enter') {
-        const { nearby, active, open } = useStore.getState()
-        if (!active && nearby) {
+      const { nearby, active, entered, open, close } = useStore.getState()
+
+      if (k === 'escape') return close()
+
+      const station = STATIONS[Number(k) - 1]
+      if (station && !e.repeat) return open(station.id)
+
+      // Con la portada o un panel a la vista, el resto del teclado es de la página:
+      // flechas y espacio desplazan el contenido.
+      if (!entered || active) return
+
+      // Enter y espacio sobre un botón enfocado activan ese botón.
+      const onControl = !!e.target.closest?.('button, a')
+
+      if (k === 'e' || (k === 'enter' && !onControl)) {
+        if (nearby) {
           e.preventDefault()
           open(nearby)
         }
@@ -37,18 +51,13 @@ export function useKeyboard() {
       }
 
       // Salto (barra espaciadora). preventDefault evita el scroll de la página.
-      if (k === ' ') {
+      if (k === ' ' && !onControl) {
         e.preventDefault()
         keys.add(' ')
         return
       }
 
-      // Movimiento + sprint (Shift). Se ignoran mientras el panel está abierto.
-      if (
-        ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)
-      ) {
-        keys.add(k)
-      }
+      if (MOVE.includes(k)) keys.add(k)
     }
 
     const up = (e) => {

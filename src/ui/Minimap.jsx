@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react'
 import { useStore } from '../store'
+import { useT } from '../i18n'
 import { STATIONS, RING_RADIUS } from '../data/stations'
 import { playerPos } from '../world/playerState'
 import { StationIcon } from '../world/StationIcon'
@@ -18,6 +19,7 @@ const K = MAP_R / VIEW_R
 const C = SIZE / 2
 
 export function Minimap() {
+  const t = useT()
   const open = useStore((s) => s.open)
   const nearby = useStore((s) => s.nearby)
   const dotRef = useRef()
@@ -38,7 +40,7 @@ export function Minimap() {
   }, [])
 
   return (
-    <div className="minimap" style={{ width: SIZE, height: SIZE }} role="group" aria-label="Mapa de navegación">
+    <div className="minimap" style={{ width: SIZE, height: SIZE }} role="group" aria-label={t.map}>
       <div className="mm-ring" aria-hidden="true" />
       {STATIONS.map((s) => {
         const a = (s.angle * Math.PI) / 180
@@ -50,10 +52,11 @@ export function Minimap() {
             className={`mm-pip${nearby === s.id ? ' near' : ''}`}
             style={{ left: `${x}px`, top: `${y}px`, '--pc': s.color }}
             onClick={() => open(s.id)}
-            aria-label={`Ir a ${s.name}`}
+            tabIndex={-1} // la barra de secciones ya cubre el teclado
+            aria-label={`${t.goTo} ${t.sections[s.id]}`}
           >
             <StationIcon id={s.id} size={11} color="#fff" />
-            <span className="mm-tip">{s.name}</span>
+            <span className="mm-tip">{t.sections[s.id]}</span>
           </button>
         )
       })}

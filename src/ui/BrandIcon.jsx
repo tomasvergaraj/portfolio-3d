@@ -57,6 +57,12 @@ const LINE = {
       <path d="M19 12H5" />
     </>
   ),
+  'arrow-right': (
+    <>
+      <path d="m12 5 7 7-7 7" />
+      <path d="M5 12h14" />
+    </>
+  ),
   'arrow-up-right': (
     <>
       <path d="M7 7h10v10" />

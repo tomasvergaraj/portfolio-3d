@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useStore } from '../store'
+import { useT } from '../i18n'
 import { EASE } from './motion'
 import { STATIONS } from '../data/stations'
 import { StationIcon } from '../world/StationIcon'
@@ -12,6 +13,7 @@ import { StationIcon } from '../world/StationIcon'
 const DISMISS_MS = 2800
 
 export function Notification() {
+  const t = useT()
   const notice = useStore((s) => s.notice)
   const active = useStore((s) => s.active)
   const clearNotice = useStore((s) => s.clearNotice)
@@ -41,8 +43,8 @@ export function Notification() {
               <StationIcon id={station.id} size={18} color="#fff" />
             </span>
             <span className="notice-text">
-              <small>Has llegado a</small>
-              <b>{station.name}</b>
+              <small>{t.arrived}</small>
+              <b>{t.sections[station.id]}</b>
             </span>
           </motion.div>
         )}

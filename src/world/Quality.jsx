@@ -18,11 +18,11 @@ const bounds = () => [45, 60]
 
 // Baja un nivel cuando los fps quedan bajo 45 de forma sostenida (~2,5 s). Nunca
 // vuelve a subir: alternar niveles se notaría más que quedarse en el de abajo. No
-// mide con un panel abierto, porque ahí el mundo está pausado.
+// mide con un panel abierto, porque ahí el mundo puede estar pausado.
 export function AdaptiveQuality() {
   const quality = useStore((s) => s.quality)
   const setQuality = useStore((s) => s.setQuality)
-  const playing = useStore((s) => s.ready && s.active === null && s.coversOpen === 0)
+  const playing = useStore((s) => s.ready && s.active === null)
   const [armed, setArmed] = useState(false)
 
   useEffect(() => {

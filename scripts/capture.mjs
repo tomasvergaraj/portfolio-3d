@@ -47,6 +47,10 @@ async function main() {
   await page.waitForSelector('canvas', { timeout: 15000 })
   await page.waitForTimeout(SETTLE_MS)
 
+  // Sale de la portada y espera a que termine el vuelo de entrada
+  await page.locator('.cover-go').click()
+  await page.waitForTimeout(SETTLE_MS)
+
   // 1) Vista inicial del mundo
   await page.screenshot({ path: `${OUT}/01-mundo.png` })
 
@@ -58,25 +62,8 @@ async function main() {
   await page.waitForTimeout(500)
   await page.screenshot({ path: `${OUT}/02-camina.png` })
 
-  // 3) Abrir un panel de estación vía el store de zustand expuesto, o por menú.
-  const opened = await page.evaluate(() => {
-    // Si la app expone el store en window, lo usamos; si no, intentamos el botón.
-    if (window.__store?.getState) {
-      window.__store.getState().open('proyectos')
-      return 'store'
-    }
-    return null
-  })
-  if (!opened) {
-    // Fallback: clic en el botón "Secciones" y la primera opción del menú.
-    const btn = page.getByRole('button', { name: /secciones/i })
-    if (await btn.count()) {
-      await btn.first().click().catch(() => {})
-      await page.waitForTimeout(400)
-      const item = page.getByRole('button', { name: /proyectos/i })
-      if (await item.count()) await item.first().click().catch(() => {})
-    }
-  }
+  // 3) Abrir un panel (Proyectos es la segunda sección)
+  await page.keyboard.press('2')
   await page.waitForTimeout(900)
   await page.screenshot({ path: `${OUT}/03-panel.png` })
 

@@ -1,6 +1,8 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useStore } from '../store'
+import { useT } from '../i18n'
+import { useDismiss } from './Help'
 import { EASE } from './motion'
 import { STATIONS } from '../data/stations'
 import { StationIcon } from '../world/StationIcon'
@@ -24,22 +26,25 @@ function Trophy({ size = 17 }) {
 }
 
 export function Achievements() {
+  const t = useT()
   const visited = useStore((s) => s.visited)
   const [panel, setPanel] = useState(false)
   // Con el panel de logros abierto, oculta las etiquetas flotantes del mundo 3D.
   useMenuOverlay(panel)
+  const ref = useRef()
+  useDismiss(ref, panel, () => setPanel(false))
   const done = visited.length
   const total = STATIONS.length
   const complete = done >= total
 
   return (
-    <div className="ach-hud">
+    <div className="ach-hud" ref={ref}>
       <button
         className={`ach-btn${complete ? ' is-complete' : ''}`}
         onClick={() => setPanel((v) => !v)}
-        aria-label={`Logros: ${done} de ${total} secciones visitadas`}
+        aria-label={`${t.achievements}: ${t.visited(done, total)}`}
         aria-expanded={panel}
-        title="Logros"
+        title={t.achievements}
       >
         <Trophy />
         <motion.span key={done} className="ach-btn-count" initial={{ scale: 1.5 }} animate={{ scale: 1 }} transition={{ duration: 0.3, ease: EASE }}>
@@ -61,8 +66,8 @@ export function Achievements() {
                 <Trophy size={18} />
               </span>
               <span className="ach-pop-meta">
-                <b>Explorador</b>
-                <small>{complete ? '¡Logro desbloqueado!' : `${done} de ${total} secciones visitadas`}</small>
+                <b>{t.explorer}</b>
+                <small>{complete ? t.unlocked : t.visited(done, total)}</small>
               </span>
             </div>
             <div className="ach-progress">
@@ -76,7 +81,7 @@ export function Achievements() {
                     <span className="ach-li-dot" style={on ? { background: st.color } : undefined}>
                       {on && <StationIcon id={st.id} size={12} color="#fff" />}
                     </span>
-                    <span className="ach-li-name">{st.name}</span>
+                    <span className="ach-li-name">{t.sections[st.id]}</span>
                     {on && <span className="ach-li-check">✓</span>}
                   </li>
                 )

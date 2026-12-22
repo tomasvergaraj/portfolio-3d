@@ -1,9 +1,10 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { staticHtml } from './scripts/static-html.mjs'
 
 // https://vite.dev
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), staticHtml()],
   // Base relativa para que el build funcione tanto en un dominio raíz
   // como en un subdirectorio (p. ej. usuario.github.io/portafolio/).
   base: './',
