@@ -99,25 +99,27 @@ Completada el 22 de diciembre de 2026.
 
 ---
 
-## Fase 4 · Navegación e interfaz
+## Fase 4 · Navegación e interfaz ✅
 
-El objetivo: que un reclutador encuentre tu trabajo en 10 segundos y que quien quiera jugar pueda hacerlo.
+Completada el 22 de diciembre de 2026.
 
-| # | Mejora | Detalle | Tamaño |
-| --- | --- | --- | --- |
-| 4.1 | **Portada con dos caminos** | Nombre, rol y una frase, con "Ver proyectos" y "Explorar la isla". Hoy se entra sin saber qué hacer. | M |
-| 4.2 | **Enlace al portafolio 2D** | Versión rápida para equipos lentos, lectores de pantalla o quien tenga prisa. Hoy no hay ningún enlace entre ambos sitios. | S |
-| 4.3 | **Navegación siempre visible** | Las cinco secciones en la barra superior en escritorio y en una barra inferior en móvil, con teclas 1 a 5. | M |
-| 4.4 | **Panel lateral en vez de ventana central** | La ventana actual tapa y desenfoca el monumento. Un panel lateral deja ver el 3D mientras se lee. | M |
-| 4.5 | **Pasar de una sección a otra** | Botones anterior y siguiente dentro del panel, sin volver al mundo. | S |
-| 4.6 | **Fichas de proyecto** | Destacar 3 y agrupar el resto por Productos, Clientes y Otros. Cada ficha con capturas, problema, solución y rol; esos textos ya existen en tu portafolio 2D. | L |
-| 4.7 | **Botón Atrás del navegador** | Hoy no cierra el panel. Usar `pushState` y dar un enlace propio a cada proyecto (`#proyectos/nexo-factura`). | S |
-| 4.8 | **Etiquetas de tamaño estable** | La estación más cercana muestra un cartel enorme y las lejanas quedan bajo la barra. Limitar el tamaño y atenuar por distancia. | S |
-| 4.9 | **Ayuda contextual** | La barra de controles es larga y nunca desaparece. Ocultarla tras el primer movimiento y dejar un botón "?". | S |
-| 4.10 | **Logos legibles** | Los logos celestes casi no se ven a 26 px sobre blanco. Darles más tamaño o un fondo de marca. | S |
-| 4.11 | **Accesibilidad** | Llevar el foco al panel al abrir, mantenerlo dentro y devolverlo al cerrar. Los controles tapados siguen recibiendo el Tab. | S |
-| 4.12 | **Buscadores y redes** | Faltan imagen y textos para compartir (Open Graph), URL canónica y contenido legible sin JavaScript. | S |
-| 4.13 | **Versión en inglés** | Útil si buscas trabajo remoto fuera de Chile. | M |
+| # | Mejora | Cómo quedó |
+| --- | --- | --- |
+| 4.1 | Portada con dos caminos | Nombre, rol, una frase, "Ver proyectos" y "Explorar la isla", con la isla en vivo detrás. Se puede leer y usar mientras el 3D carga. |
+| 4.2 | Enlace al portafolio 2D | En la portada y en la ayuda. |
+| 4.3 | Navegación siempre visible | Barra superior en escritorio, barra inferior en celular, y teclas 1 a 5. Reemplaza al menú "Secciones". |
+| 4.4 | Panel lateral | La cámara centra el monumento en la parte libre. En celular es una hoja que sube desde abajo. |
+| 4.5 | Pasar de una sección a otra | Botones anterior y siguiente al final de cada panel. |
+| 4.6 | Fichas de proyecto | Tres destacados con captura (Nexo Factura, Hambuscador, Navaxa) y el resto agrupado. Cada ficha tiene problema, solución, rol y tecnologías. |
+| 4.7 | Botón Atrás | Vuelve a la vista anterior, y cada proyecto tiene su enlace (`#proyectos/nexo-factura`). |
+| 4.8 | Etiquetas de tamaño estable | Mismo tamaño a cualquier distancia, las lejanas más tenues, y ya no quedan bajo el minimapa. |
+| 4.9 | Ayuda contextual | La pista se va con el primer paso y queda un botón "?". |
+| 4.10 | Logos legibles | 52 px, recortados y sobre fondo oscuro cuando son celestes. |
+| 4.11 | Accesibilidad | El foco entra al panel y vuelve al cerrar. Lo tapado no recibe el Tab. Sin WebGL, el contenido sigue disponible. |
+| 4.12 | Buscadores y redes | Open Graph con imagen, URL canónica, datos estructurados, mapa del sitio y todo el contenido en HTML sin JavaScript. |
+| 4.13 | Versión en inglés | Botón en la portada y la barra, o `?lang=en`. El CV y el sitio 2D siguen solo en español. |
+
+**Falta para las fichas:** capturas de Nexo Fitness, Nexo POS, Nexo Transcriptor, Fertomart, Bugueño y Sumariales.
 
 ---
 
@@ -145,7 +147,7 @@ El objetivo: que un reclutador encuentre tu trabajo en 10 segundos y que quien q
 | # | Mejora | Tamaño |
 | --- | --- | --- |
 | 5.1 | **Actualizar el CV:** no incluye Laudus ni Nexo Factura, y usa un correo distinto al del sitio. | S |
-| 5.2 | **Una sola fuente de contenido** para el 2D y el 3D. Hoy el contenido vive dentro del JSX y los sitios ya se contradicen: el 2D tampoco tiene Laudus, Nexo Factura ni Navaxa. | M |
+| 5.2 | **Una sola fuente de contenido** para el 2D y el 3D. El 3D ya lo tiene separado en `src/data/`, pero los sitios se contradicen: el 2D tampoco tiene Laudus, Nexo Factura ni Navaxa. | M |
 | 5.3 | **Capturas y resultados** de los tres proyectos principales: usuarios, documentos emitidos o tiempo ahorrado. | M |
 
 ---
@@ -156,7 +158,8 @@ El objetivo: que un reclutador encuentre tu trabajo en 10 segundos y que quien q
 2. ~~Fase 1.~~ Lista; falta medir fps en equipos reales.
 3. ~~Fase 2.~~ Lista.
 4. ~~Fase 3.~~ Lista.
-5. **4.1 a 4.5 y 4.7:** navegación.
-6. **4.6 y 5.3:** fichas de proyecto, lo que más pesa para que te contacten.
+5. ~~Fase 4.~~ Lista.
+6. **5.1 y 5.3:** CV al día y resultados concretos en las fichas, lo que más pesa para que te contacten.
+7. **5.2:** usar `src/data/` también en el portafolio 2D.
 
 **Lo que dejaría fuera por ahora:** motor de física, minijuegos, más mascotas o más efectos. Suman peso y no ayudan a que alguien entienda tu trabajo.

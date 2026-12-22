@@ -32,14 +32,21 @@ El proyecto genera estáticos en `dist/`. Sirve para cualquier hosting estático
 
 ## Controles
 
-- **Escritorio**: `W A S D`, flechas o clic en el suelo para moverse; `Shift` para correr; `Espacio` para saltar; `E` / `Enter` para entrar a una parada; `Escape` para volver. También se puede hacer clic en un monumento o usar el botón **Secciones**.
-- **Móvil**: toca el suelo para caminar o usa el joystick; el botón **Entrar** está abajo a la derecha.
+- **Escritorio**: `W A S D`, flechas o clic en el suelo para moverse; `Shift` para correr; `Espacio` para saltar; `E` / `Enter` para entrar a la parada cercana; `1` a `5` para ir directo a una sección; `Escape` para volver. También se puede hacer clic en un monumento, su etiqueta o la barra superior.
+- **Móvil**: toca el suelo para caminar o usa el joystick; las secciones están en la barra inferior.
+- El botón `?` muestra los controles, el cambio de idioma y el enlace a la versión 2D.
+
+## Enlaces directos
+
+- `#proyectos`, `#stack`… abren una sección; `#proyectos/nexo-factura` abre la ficha de un proyecto. El botón Atrás del navegador vuelve a la vista anterior.
+- `?lang=en` abre el sitio en inglés.
+- `?hora=21` muestra la isla a otra hora de Chile.
 
 ## Cómo personalizarlo
 
-Casi todo vive en dos lugares:
+Casi todo vive en estos lugares:
 
-- **`src/data/stations.jsx`** — las 5 estaciones: nombre, color del faro, tipo de monumento (`kind`), variante de animación (`variant`), ángulo en el anillo y el contenido JSX de cada página. Edita textos, proyectos y enlaces aquí.
+- **`src/data/`** — el contenido, en español e inglés: `profile.js` (Sobre mí, Stack, Experiencia, Contacto y enlaces), `projects.js` (fichas de proyecto) y `stations.js` (ángulo y color de cada estación). Los textos de botones y menús están en `src/i18n.js`.
 - **`src/styles.css`** — los tokens de color y tipografía (`:root`) y los estilos de las tarjetas y paneles.
 
 Otros puntos útiles:
@@ -75,6 +82,14 @@ node scripts/simplify-skinned.mjs modelos-originales/avatar.glb public/avatar-v2
 
 Si reemplazas un archivo de `public/`, cámbiale el nombre (`-v2`, `-v3`…): el navegador guarda en caché por URL.
 
+## Buscadores y redes
+
+`scripts/static-html.mjs` arma, al compilar, el título, la descripción, los datos para compartir y una copia de todo el contenido en HTML para quien no ejecuta JavaScript. Sale de `src/data/`, así que no hay que mantenerlo aparte. Si cambia el dominio, edita `SITE_URL` en `src/data/profile.js`, `public/robots.txt` y `public/sitemap.xml`. La imagen para compartir es `public/og.jpg` (1200×630).
+
+### Agregar un proyecto
+
+Suma una entrada en `src/data/projects.js`, con su texto en `es` y `en`. Si tiene captura, va en `public/proyectos/` a 1280×800 en WebP.
+
 ## Estructura
 
 ```
@@ -83,8 +98,10 @@ src/
 ├── App.jsx             Canvas + capas de UI
 ├── store.js            estado (zustand)
 ├── styles.css          tokens y estilos
-├── data/stations.jsx   contenido de las 5 secciones
+├── i18n.js             textos de la interfaz (español e inglés)
+├── useDeepLinks.js     sección abierta ↔ dirección e historial
+├── data/               contenido: perfil, proyectos y estaciones
 ├── controls/           teclado + input compartido
 ├── world/              isla, agua, vegetación, player, estaciones, efectos
-└── ui/                 loader, HUD, joystick, menú, panel
+└── ui/                 portada, HUD, navegación, panel y secciones
 ```

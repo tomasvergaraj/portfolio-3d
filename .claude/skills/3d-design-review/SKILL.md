@@ -29,8 +29,8 @@ diagnostica. Para aplicar arreglos usa `3d-iterate`.
 | Monumentos por estación, faros, etiquetas | `src/world/StationMarker.jsx` |
 | Bloom + Vignette | `src/world/Effects.jsx` |
 | Tokens de color/tipografía, tarjetas, paneles | `src/styles.css` |
-| Contenido y metadatos de las 5 estaciones | `src/data/stations.jsx` |
-| Capas de UI (HUD, joystick, menú, panel, loader) | `src/ui/*.jsx` |
+| Contenido / ángulo y color de las estaciones | `src/data/profile.js`, `projects.js` / `stations.js` |
+| Capas de UI (portada, HUD, navegación, panel) | `src/ui/*.jsx` |
 
 ## Rúbrica
 
