@@ -1,6 +1,9 @@
 import React, { useMemo } from 'react'
 import * as THREE from 'three'
 import { sampleHeight, TOP_Y, ISLAND_R, AMP } from './terrain'
+import { walkTo } from './autopilot'
+import { playerPos } from './playerState'
+import { useStore } from '../store'
 
 // Isla circular: una tapa de pasto con RELIEVE (lomas suaves), un faldón verde
 // vertical en el borde, un talud de tierra hacia el agua y un anillo de arena.
@@ -116,13 +119,22 @@ function buildGrassTop() {
   return g
 }
 
+// Clic o toque en el suelo: el avatar camina hasta ahí. `delta` son los px que se
+// movió el puntero entre apretar y soltar; si es un arrastre, no cuenta.
+function onGroundClick(e) {
+  if (e.delta > 8) return
+  e.stopPropagation()
+  const { ready, active } = useStore.getState()
+  if (ready && active === null) walkTo(e.point.x, e.point.z, playerPos)
+}
+
 export function Island() {
   const grassTop = useMemo(buildGrassTop, [])
 
   return (
     <group>
       {/* Tapa de pasto con relieve (lomas) y tinte por altura */}
-      <mesh geometry={grassTop} receiveShadow>
+      <mesh geometry={grassTop} receiveShadow onClick={onGroundClick}>
         <meshStandardMaterial vertexColors roughness={1} flatShading />
       </mesh>
 

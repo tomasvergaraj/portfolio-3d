@@ -9,13 +9,20 @@ import { ModelBoundary } from './ModelBoundary'
 import { playerPos, playerMotion } from './playerState'
 import { petPos } from './petState'
 import { sampleHeight } from './terrain'
+import { collide, steer } from './obstacles'
+import { AVATAR_R, WALK_LIMIT, cancelWalk, walkTarget } from './autopilot'
+import { ease, lerpAngle } from './damp'
 
 const SPEED = 6.4
 const SPRINT_MULT = 1.85 // velocidad al correr (Shift / joystick a fondo)
 // Salto: instantáneo (se dispara en el acto, sin anticipación). La altura y la pose
 // las maneja el avatar reconstruyendo el root motion del clip (playerMotion.jumpY);
 // aquí solo la aplicamos al cuerpo, así pose y altura van perfectamente alineadas.
-const CLAMP_R = 20.5
+// Inercia: rapidez (1/s) con que la velocidad alcanza la deseada al partir y al
+// frenar. Corta, para que el control siga siendo directo.
+const ACCEL = 9
+const BRAKE = 13
+const TURN = 13 // rapidez de giro del avatar
 const INTERACT_R = 3.6
 // Radio de "zona" de cada estación: más amplio que el de interacción, para que la
 // notificación de llegada aparezca al acercarse, antes del prompt de "Entrar".
@@ -28,14 +35,6 @@ const USE_AVATAR_MODEL = !!AVATAR_MODEL_URL
 // Altura de la superficie caminable de la isla (tapa de pasto en y≈0.7). El
 // avatar y el perro se asientan sobre ella; antes quedaban hundidos en el suelo.
 const GROUND_Y = 0.7
-
-// Interpola ángulos por el camino más corto (evita el salto en ±π).
-function lerpAngle(a, b, t) {
-  let diff = b - a
-  while (diff > Math.PI) diff -= Math.PI * 2
-  while (diff < -Math.PI) diff += Math.PI * 2
-  return a + diff * t
-}
 
 const smooth = (p) => p * p * (3 - 2 * p)
 
@@ -51,6 +50,22 @@ const ORBIT_R = 33
 const ORBIT_Y = 17
 const ORBIT_SPEED = 0.06 // rad/s
 
+// Plano de cámara de cada estación: `from` y `look` respecto a su centro. Cada uno
+// según la forma del monumento (la torre, desde abajo; el buzón, de cerca).
+const SHOTS = {
+  sobre: { from: [6.2, 4.2, 7.0], look: [0, 1.9, -0.4] },
+  proyectos: { from: [-4.6, 4.0, 7.0], look: [-0.6, 1.6, 0] },
+  experiencia: { from: [4.2, 2.9, 9.2], look: [0, 3.4, 0] },
+  stack: { from: [6.6, 4.2, 6.0], look: [0, 1.9, 0] },
+  contacto: { from: [-4.2, 3.4, 5.2], look: [0, 1.8, 0] },
+}
+const DEFAULT_SHOT = { from: [0, 8, 8.6], look: [0, 2.4, 0] }
+
+// Al abrir una sección lejana (menú, minimapa, enlace) el avatar viaja también: se
+// traslada cuando el panel ya tapó el mundo, y al cerrar está junto a la estación.
+const TRAVEL_AFTER = 0.6 // s con el panel abierto
+const STAND_R = 2.7 // distancia al centro de la estación
+
 // Posiciones precalculadas de las estaciones (para la proximidad).
 const STATION_POS = STATIONS.map((s) => {
   const [x, , z] = stationPosition(s.angle)
@@ -60,6 +75,7 @@ const STATION_POS = STATIONS.map((s) => {
 // Vectores temporales reutilizados por la cámara (evita basura por frame).
 const _camDesired = new THREE.Vector3()
 const _lookDesired = new THREE.Vector3()
+const _dir = { x: 0, z: 0 }
 
 // Avatar de primitivas: sirve de fallback mientras carga el modelo 3D o si no
 // está disponible.
@@ -124,6 +140,9 @@ export function Player({ reducedMotion = false }) {
   // Espacio pulsado el frame anterior, para disparar el salto solo en el flanco.
   const prevJump = useRef(false)
   const intro = useRef({ started: false, t: 0 })
+  const vel = useRef({ x: 0, z: 0 })
+  const blocked = useRef(0) // s que el piloto automático lleva sin avanzar
+  const openFor = useRef(0) // s con un panel abierto
   const idle = useRef({ t: 0, orbiting: false, a: 0 })
   // Punto al que mira la cámara, interpolado para transiciones suaves.
   // Se inicia en el objetivo del avatar para no barrer al cargar.
@@ -139,9 +158,31 @@ export function Player({ reducedMotion = false }) {
     const ready = useStore.getState().ready
     // Congelar el control durante la carga y la intro de cámara.
     const frozen = active !== null || !ready
-    const { x, z, moving, sprint, jump: jumpHeld } = frozen
-      ? { x: 0, z: 0, moving: false, sprint: false, jump: false }
-      : readInput()
+    const input = readInput()
+    const jumpHeld = !frozen && input.jump
+
+    // Velocidad deseada: el teclado o el joystick mandan; si no hay entrada, se sigue
+    // el destino marcado con un clic, rodeando obstáculos y frenando al llegar.
+    if (frozen || input.moving) cancelWalk()
+    let wx = 0
+    let wz = 0
+    if (!frozen && input.moving) {
+      const speed = SPEED * (input.sprint ? SPRINT_MULT : 1)
+      wx = input.x * speed
+      wz = input.z * speed
+    } else if (walkTarget.active) {
+      const dist = Math.hypot(walkTarget.x - g.position.x, walkTarget.z - g.position.z)
+      if (dist < 0.15 || blocked.current > 0.6) {
+        cancelWalk()
+      } else {
+        const speed = Math.min(SPEED * (walkTarget.run ? SPRINT_MULT : 1), dist * 4 + 0.5)
+        steer(g.position, walkTarget.x, walkTarget.z, AVATAR_R, _dir)
+        wx = _dir.x * speed
+        wz = _dir.z * speed
+      }
+    }
+    // Con intención de moverse (aunque recién esté partiendo).
+    const moving = wx !== 0 || wz !== 0
 
     // Zoom a una mascota (clic): se mantiene hasta que te muevas. Al moverte se
     // suelta y la cámara vuelve a seguir al avatar.
@@ -149,19 +190,44 @@ export function Player({ reducedMotion = false }) {
     if (moving && focusPet) useStore.getState().clearFocusPet()
     const petActive = focusPet && !moving ? focusPet : null
 
-    const speed = SPEED * (sprint && moving ? SPRINT_MULT : 1)
-    if (moving) {
-      g.position.x += x * speed * d
-      g.position.z += z * speed * d
-      const target = Math.atan2(x, z)
-      g.rotation.y = lerpAngle(g.rotation.y, target, 0.2)
-    }
-
-    // Límite circular de la isla
+    const v = vel.current
+    const kv = ease(moving ? ACCEL : BRAKE, d)
+    v.x += (wx - v.x) * kv
+    v.z += (wz - v.z) * kv
+    if (!moving && Math.hypot(v.x, v.z) < 0.05) v.x = v.z = 0
+    const px0 = g.position.x
+    const pz0 = g.position.z
+    g.position.x += v.x * d
+    g.position.z += v.z * d
+    // Límite circular de la isla y objetos sólidos (se desliza por el borde).
     const r = Math.hypot(g.position.x, g.position.z)
-    if (r > CLAMP_R) {
-      g.position.x *= CLAMP_R / r
-      g.position.z *= CLAMP_R / r
+    if (r > WALK_LIMIT) {
+      g.position.x *= WALK_LIMIT / r
+      g.position.z *= WALK_LIMIT / r
+    }
+    collide(g.position, AVATAR_R)
+    if (moving) g.rotation.y = lerpAngle(g.rotation.y, Math.atan2(wx, wz), ease(TURN, d))
+
+    // Velocidad real tras las colisiones: empujando contra algo, el avatar se detiene
+    // en vez de caminar en el lugar.
+    const real = d > 0 ? Math.hypot(g.position.x - px0, g.position.z - pz0) / d : 0
+    playerMotion.speed += (Math.min(real, SPEED * SPRINT_MULT) - playerMotion.speed) * ease(18, d)
+    blocked.current = walkTarget.active && playerMotion.speed < 0.4 ? blocked.current + d : 0
+
+    // Viaje con la sección: el avatar aparece junto a la estación abierta.
+    const station = active ? STATION_POS.find((s) => s.id === active) : null
+    openFor.current = station && ready ? openFor.current + d : 0
+    if (
+      station &&
+      openFor.current > TRAVEL_AFTER &&
+      Math.hypot(g.position.x - station.x, g.position.z - station.z) > INTERACT_R
+    ) {
+      const len = Math.hypot(station.x, station.z) || 1
+      g.position.x = station.x - (station.x / len) * STAND_R
+      g.position.z = station.z - (station.z / len) * STAND_R
+      collide(g.position, AVATAR_R)
+      g.rotation.y = Math.atan2(-station.x, -station.z)
+      v.x = v.z = playerMotion.speed = 0
     }
     // Asienta el avatar sobre el relieve: el grupo sigue la altura del terreno
     // (las lomas) y el salto lo añade aparte el cuerpo (bodyRef + jumpY), así
@@ -174,17 +240,18 @@ export function Player({ reducedMotion = false }) {
 
     // Comparte la posición y el movimiento para otros sistemas (pasto, polvo…)
     playerPos.copy(g.position)
-    playerMotion.moving = moving
-    playerMotion.sprint = sprint && moving
+    playerMotion.moving = playerMotion.speed > 0.4
+    if (playerMotion.moving && !useStore.getState().walked) useStore.getState().setWalked()
+    playerMotion.sprint = playerMotion.speed > SPEED * 1.2
 
     // Balanceo al caminar (más rápido y marcado al correr) + altura del salto. Con
     // el avatar real el balanceo lo da su clip; la altura del salto la reconstruye el
     // avatar (playerMotion.jumpY) y aquí la aplicamos al cuerpo.
-    walk.current += moving ? d * (sprint ? 16 : 10) : 0
+    walk.current += moving ? d * (playerMotion.sprint ? 16 : 10) : 0
     if (bodyRef.current) {
       let y = playerMotion.jumpY
       if (!USE_AVATAR_MODEL) {
-        const amp = sprint ? 0.17 : 0.12
+        const amp = playerMotion.sprint ? 0.17 : 0.12
         y += moving ? Math.abs(Math.sin(walk.current)) * amp : 0
       }
       bodyRef.current.position.y = y
@@ -194,7 +261,8 @@ export function Player({ reducedMotion = false }) {
     // hacia el monumento de esa estación (y vuelve al cerrar). El lookAt también
     // se interpola para que la transición entrar/salir no salte.
     const cam = state.camera
-    const station = active ? STATION_POS.find((s) => s.id === active) : null
+    // En pantallas verticales la cámara se aleja, para que quepan los costados.
+    const pull = THREE.MathUtils.clamp(1.6 - cam.aspect * 0.6, 1, 1.35)
 
     // Inactividad: cuenta el tiempo sin moverse (y sin panel/zoom) para orbitar.
     if (moving || active || petActive) idle.current.t = 0
@@ -210,12 +278,12 @@ export function Player({ reducedMotion = false }) {
     }
 
     if (station) {
-      _camDesired.set(
-        station.x + CAM_OFFSET.x * 0.52,
-        CAM_OFFSET.y * 0.8,
-        station.z + CAM_OFFSET.z * 0.52
-      )
-      _lookDesired.set(station.x, 2.4, station.z)
+      const { from, look } = SHOTS[station.id] || DEFAULT_SHOT
+      const cx = station.x + from[0] * pull
+      const cz = station.z + from[2] * pull
+      // Nunca por debajo de una loma.
+      _camDesired.set(cx, Math.max(GROUND_Y + from[1] * pull, sampleHeight(cx, cz) + 1.6), cz)
+      _lookDesired.set(station.x + look[0], GROUND_Y + look[1], station.z + look[2])
     } else if (petActive) {
       // Acercamiento a la mascota: dolly más corto y bajo, mirándola de cerca.
       const p = petPos[petActive]
@@ -227,9 +295,9 @@ export function Player({ reducedMotion = false }) {
       _lookDesired.set(0, 2.5, 0)
     } else {
       _camDesired.set(
-        g.position.x + CAM_OFFSET.x,
-        CAM_OFFSET.y,
-        g.position.z + CAM_OFFSET.z
+        g.position.x + CAM_OFFSET.x * pull,
+        CAM_OFFSET.y * pull,
+        g.position.z + CAM_OFFSET.z * pull
       )
       _lookDesired.set(g.position.x, g.position.y + 1.2, g.position.z)
     }
@@ -308,7 +376,8 @@ export function Player({ reducedMotion = false }) {
     }
     if (zone !== lastZone.current) {
       lastZone.current = zone
-      if (zone) useStore.getState().notify(zone)
+      // Con un panel abierto (viaje) no se avisa: ya está adentro.
+      if (zone && !active) useStore.getState().notify(zone)
     }
   })
 

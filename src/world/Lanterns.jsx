@@ -1,7 +1,9 @@
-import React, { useMemo, useRef } from 'react'
+import React, { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { STATIONS } from '../data/stations'
+import { setObstacles } from './obstacles'
 import { worldState } from './worldState'
 import { sampleHeight } from './terrain'
 import { revealFactor } from './reveal'
@@ -12,7 +14,9 @@ import { revealFactor } from './reveal'
 // aditivo en el suelo; NO usan point-lights reales (perf), con un parpadeo sutil de
 // vela. Idea del folio de Bruno Simon (Lanterns/PoleLights). Los postes son
 // escenografía siempre visible; sólo la luz sube con `dusk`.
-const ANGLES = [36, 108, 180, 252, 324] // entre los caminos (que van a las estaciones)
+// Uno junto a cada camino, del lado que se aleja del frente (0°), para no quedar
+// entre la cámara y el avatar.
+const ANGLES = STATIONS.map((s) => s.angle + (s.angle <= 180 ? 17 : -17))
 const R = 7.5
 const HEAD_Y = 1.7
 const WARM = '#ffcf87'
@@ -41,6 +45,10 @@ export function Lanterns() {
       }),
     []
   )
+
+  useLayoutEffect(() => {
+    setObstacles('lanterns', posts.map((p) => ({ x: p.x, z: p.z, r: 0.15 })))
+  }, [posts])
 
   useFrame((state) => {
     const t = state.clock.elapsedTime

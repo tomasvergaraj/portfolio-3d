@@ -114,6 +114,10 @@ function ContactForm() {
 
 export const RING_RADIUS = 14
 
+// Ángulos: 0° es hacia la cámara. Ese frente queda libre a propósito, para que al
+// entrar se vean el avatar, la fuente y las cinco estaciones; las dos primeras que
+// conviene visitar (Sobre mí y Proyectos) son las más cercanas.
+
 // Insignia de proyecto: muestra el logo oficial del producto (si lo hay) y, si
 // no, un icono genérico de "proyecto de código".
 function ProjBadge({ src, color, bg = '#fff' }) {
@@ -151,7 +155,7 @@ export const STATIONS = [
     icon: '◆',
     variant: 'fade',
     kind: 'house',
-    angle: 0,
+    angle: 324,
     color: '#e0a86b',
     Content: () => (
       <>
@@ -208,7 +212,7 @@ export const STATIONS = [
     icon: '▣',
     variant: 'right',
     kind: 'totems',
-    angle: 72,
+    angle: 36,
     color: '#2f6bff',
     Content: () => (
       <>
@@ -419,7 +423,7 @@ export const STATIONS = [
     icon: '⬡',
     variant: 'zoom',
     kind: 'shards',
-    angle: 288,
+    angle: 252,
     color: '#6e9a52',
     Content: () => (
       <>
@@ -493,7 +497,7 @@ export const STATIONS = [
     icon: '▲',
     variant: 'left',
     kind: 'tower',
-    angle: 144,
+    angle: 180,
     color: '#4a7fb5',
     Content: () => (
       <>
@@ -559,7 +563,7 @@ export const STATIONS = [
     icon: '✦',
     variant: 'up',
     kind: 'lighthouse',
-    angle: 216,
+    angle: 108,
     color: '#e85d5d',
     Content: () => (
       <>

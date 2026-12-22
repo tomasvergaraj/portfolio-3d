@@ -7,6 +7,8 @@ import { petPos } from './petState'
 import { useStore } from '../store'
 import { PetLabel } from './PetLabel'
 import { popFactor } from './reveal'
+import { ease, lerpAngle } from './damp'
+import { collide, steer } from './obstacles'
 
 // "Pascual": un gato que deambula por la isla con su animación de caminar REAL.
 // Aparece en posición aleatoria, elige destinos al azar, camina hacia ellos (clip
@@ -22,17 +24,14 @@ const ANIM_TS = 1.1 // velocidad del clip de caminar
 const WANDER_MIN = 4
 const WANDER_MAX = 16
 const ARRIVE = 0.6
-const TURN = 0.12
+const TURN = 7.7 // rapidez de giro (1/s)
+const BODY_R = 0.35
+const STUCK = 1.5 // s sin avanzar antes de elegir otro destino
 const FADE = 0.25
 const PAUSE_MIN = 1.5
 const PAUSE_MAX = 4.5
 
-function lerpAngle(a, b, t) {
-  let d = b - a
-  while (d > Math.PI) d -= Math.PI * 2
-  while (d < -Math.PI) d += Math.PI * 2
-  return a + d * t
-}
+const _dir = { x: 0, z: 0 }
 
 export function Pascual() {
   const group = useRef()
@@ -81,6 +80,8 @@ export function Pascual() {
     const r = WANDER_MIN + Math.random() * (WANDER_MAX - WANDER_MIN)
     st.current.tx = Math.cos(ang) * r
     st.current.tz = Math.sin(ang) * r
+    st.current.best = Infinity
+    st.current.stuck = 0
   }
 
   useEffect(() => {
@@ -93,6 +94,7 @@ export function Pascual() {
     const sx = Math.cos(ang) * r
     const sz = Math.sin(ang) * r
     group.current?.position.set(sx, sampleHeight(sx, sz), sz)
+    if (group.current) collide(group.current.position, BODY_R)
     if (group.current) group.current.rotation.y = Math.random() * Math.PI * 2
     st.current.timer = 0.5 + Math.random() * 1.5 // breve pausa inicial
     return () => a?.stop()
@@ -140,11 +142,16 @@ export function Pascual() {
       s.timer = PAUSE_MIN + Math.random() * (PAUSE_MAX - PAUSE_MIN)
       return
     }
-    const nx = dx / dist
-    const nz = dz / dist
+    // Rodea la fuente, los monumentos, los árboles y las rocas.
+    const { x: nx, z: nz } = steer(g.position, s.tx, s.tz, BODY_R, _dir)
     g.position.x += nx * WALK_SPEED * d
     g.position.z += nz * WALK_SPEED * d
-    g.rotation.y = lerpAngle(g.rotation.y, Math.atan2(nx, nz) + FACE_OFFSET, TURN)
+    collide(g.position, BODY_R)
+    s.best = Math.min(s.best, dist)
+    s.stuck = dist > s.best + 0.01 || dist === s.prev ? s.stuck + d : 0
+    s.prev = dist
+    if (s.stuck > STUCK) pickTarget()
+    g.rotation.y = lerpAngle(g.rotation.y, Math.atan2(nx, nz) + FACE_OFFSET, ease(TURN, d))
     if (a && !s.walking) {
       a.reset().fadeIn(FADE).play()
       a.setEffectiveTimeScale(ANIM_TS)

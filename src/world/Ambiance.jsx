@@ -2,6 +2,7 @@ import React, { useRef, useMemo, useLayoutEffect } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { worldState } from './worldState'
+import { ease } from './damp'
 import { sampleWind } from './wind'
 
 // ── Hojas que caen ────────────────────────────────────────────────────────
@@ -105,7 +106,7 @@ const PERIOD = 48 // segundos por ciclo
 
 export function DayNight({ lightRef }) {
   const { scene } = useThree()
-  useFrame((state) => {
+  useFrame((state, dt) => {
     const k = 0.5 + 0.5 * Math.sin((state.clock.elapsedTime / PERIOD) * Math.PI * 2)
     worldState.dusk = k // 0 día → 1 atardecer (lo leen las luciérnagas)
     if (lightRef?.current) {
@@ -114,8 +115,9 @@ export function DayNight({ lightRef }) {
     }
     const tint = k * 0.62 // deja que el atardecer tiña más el cielo/niebla
     _c.copy(DAY_BG).lerp(DUSK_BG, tint)
-    if (scene.background?.isColor) scene.background.lerp(_c, 0.05)
-    if (scene.fog) scene.fog.color.lerp(_c, 0.05)
+    const blend = ease(3, Math.min(dt, 0.05))
+    if (scene.background?.isColor) scene.background.lerp(_c, blend)
+    if (scene.fog) scene.fog.color.lerp(_c, blend)
   })
   return null
 }

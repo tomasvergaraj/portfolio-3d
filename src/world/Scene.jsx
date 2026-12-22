@@ -1,6 +1,6 @@
 import React, { Suspense, useRef, useEffect } from 'react'
 import { useThree, useFrame } from '@react-three/fiber'
-import { Environment, Sparkles } from '@react-three/drei'
+import { Environment } from '@react-three/drei'
 import { Island } from './Island'
 import { Walkway } from './Walkway'
 import { Instance } from './props'
@@ -11,6 +11,8 @@ import { FountainSpray } from './FountainSpray'
 import { Scenery } from './Scenery'
 import { Player } from './Player'
 import { FootTrail } from './FootTrail'
+import { Motes } from './Motes'
+import { MoveMarker } from './MoveMarker'
 import { AudioReactor } from './AudioReactor'
 import { Pascual } from './Pascual'
 import { Bruna } from './Bruna'
@@ -121,6 +123,7 @@ export function Scene({ reducedMotion = false }) {
 
       <Player reducedMotion={reducedMotion} />
       <FootTrail reducedMotion={reducedMotion} />
+      <MoveMarker reducedMotion={reducedMotion} />
       <AudioReactor />
 
       {/* Mascotas que deambulan por la isla: Pascual (gato), Bruna (perra) y
@@ -137,7 +140,7 @@ export function Scene({ reducedMotion = false }) {
 
       {/* Motas que flotan en el aire y captan la luz: dan vida y un aire cálido
           al mundo. Se congelan con prefers-reduced-motion. */}
-      <Sparkles
+      <Motes
         count={42}
         scale={[44, 12, 44]}
         position={[0, 6, 0]}

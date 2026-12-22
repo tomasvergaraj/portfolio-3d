@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, Suspense } from 'react'
+import React, { useLayoutEffect, useMemo, useRef, Suspense } from 'react'
 import { Float } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -11,6 +11,7 @@ import { Grass } from './Grass'
 import { Flowers, FLOWER_COLOR_COUNT } from './Flowers'
 import { WildFlowers } from './WildFlowers'
 import { sampleHeight } from './terrain'
+import { setObstacles } from './obstacles'
 
 export const TREE_URLS = ['/Tree.glb', '/Tree2.glb']
 export const ROCK_URL = '/Resource_Rock_1.fbx'
@@ -153,6 +154,8 @@ export function Scenery() {
         if (!farFromSpawn(x, z)) continue
         if (onPath(x, z)) continue
         if (Math.hypot(x, z) < 6) continue
+        // Primer plano despejado: ahí las copas taparían la vista de entrada.
+        if ((z > 12 && Math.abs(x) < 13) || (z > 5 && Math.abs(x) < 6)) continue
         trees.push({
           position: [x, sampleHeight(x, z), z],
           scale: 0.8 + rnd() * 0.5,
@@ -230,6 +233,13 @@ export function Scenery() {
     )
     return { trees, treesByUrl, rocks, grass, flowers }
   }, [])
+
+  // Troncos y rocas son sólidos.
+  useLayoutEffect(() => {
+    const solid = (list, r) =>
+      list.map((it) => ({ x: it.position[0], z: it.position[2], r: r * it.scale }))
+    setObstacles('scenery', [...solid(trees, 0.4), ...solid(rocks, 0.55)])
+  }, [trees, rocks])
 
   const proceduralTrees = (
     <>

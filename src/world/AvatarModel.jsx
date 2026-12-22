@@ -2,7 +2,6 @@ import React, { useRef, useEffect, useLayoutEffect, useMemo } from 'react'
 import { useGLTF, useAnimations } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { readInput } from '../controls/input'
 import { playerMotion } from './playerState'
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -107,8 +106,6 @@ function tuneMaterials(model) {
   })
 }
 
-const _wp = new THREE.Vector3()
-
 function GlbAvatar() {
   const ref = useRef()
   // Una sola instancia: usamos la escena directa (sin clonar el skinned mesh,
@@ -161,8 +158,6 @@ function GlbAvatar() {
   }, [jumpGlb])
 
   const { actions } = useAnimations(clips, ref)
-  const last = useRef(new THREE.Vector3())
-  const inited = useRef(false)
   const lastJumpId = useRef(0) // último salto disparado
   const jumpActive = useRef(false) // clip de salto en curso
   const airborneWas = useRef(false) // estuvo claramente en el aire (para cortar al caer)
@@ -191,26 +186,11 @@ function GlbAvatar() {
 
   useFrame((_, dt) => {
     const { idle, walk, run, jump } = actions
-    const g = ref.current
-    if (!g) return
-    g.getWorldPosition(_wp)
-    if (!inited.current) {
-      last.current.copy(_wp)
-      inited.current = true
-    }
-    // Solo el desplazamiento horizontal cuenta como "moverse": así el salto (que
-    // mueve al avatar en Y) no enciende por error la animación de caminar.
-    const dx = _wp.x - last.current.x
-    const dz = _wp.z - last.current.z
-    last.current.copy(_wp)
-    const speed = Math.hypot(dx, dz) / Math.max(dt, 1e-3)
-
     if (!walk) return
 
-    const moving = speed > 0.12
-    const sprint = readInput().sprint
-    const running = moving && sprint && !!run
-    const walking = moving && !running
+    // Velocidad horizontal real (con inercia y colisiones): el salto no cuenta.
+    const speed = playerMotion.speed
+    const moving = playerMotion.moving
 
     // Salto: al recibir un nuevo jumpId reproducimos el clip una vez. Queda activo
     // hasta que termina; pero si el avatar ya tocó el suelo (tras estar en el aire)
@@ -243,14 +223,33 @@ function GlbAvatar() {
     const k = 1 - Math.pow(0.0001, dt)
     const kJump = 1 - Math.pow(0.0001, dt * 4)
     const lerpW = (a, target, kk = k) => a && a.setEffectiveWeight(THREE.MathUtils.lerp(a.getEffectiveWeight(), target, kk))
+    // Reposo → caminata → carrera, según la velocidad: al acelerar y frenar pasa por
+    // las tres en vez de cambiar de golpe.
+    const go = jumping ? 0 : THREE.MathUtils.smoothstep(speed, 0.15, BASE_SPEED * 0.5)
+    const fast = run ? THREE.MathUtils.smoothstep(speed, BASE_SPEED * 1.1, SPRINT_SPEED * 0.92) : 0
     lerpW(jump, jumping ? 1 : 0, jumping ? 1 : kJump)
-    lerpW(idle, !moving && !jumping ? 1 : 0)
-    lerpW(walk, walking && !jumping ? 1 : 0)
-    lerpW(run, running && !jumping ? 1 : 0)
+    lerpW(idle, jumping ? 0 : 1 - go)
+    lerpW(walk, go * (1 - fast))
+    lerpW(run, go * fast)
 
-    // Acelera las piernas con la velocidad real para no patinar.
-    walk.setEffectiveTimeScale(THREE.MathUtils.clamp((speed / BASE_SPEED) * WALK_ANIM_MULT, 0.8, 3))
-    if (run) run.setEffectiveTimeScale(THREE.MathUtils.clamp((speed / SPRINT_SPEED) * RUN_ANIM_MULT, 0.8, 3))
+    // Ciclos de zancada por segundo según la velocidad, para que los pies no patinen.
+    // Los dos clips comparten ritmo y fase (en ambos el pie izquierdo se adelanta en
+    // el mismo punto del ciclo), así al mezclarlos no se cruzan las piernas.
+    const wDur = walk.getClip().duration
+    const rDur = run ? run.getClip().duration : 1
+    const stride = Math.max(
+      THREE.MathUtils.lerp(
+        ((speed / BASE_SPEED) * WALK_ANIM_MULT) / wDur,
+        ((speed / SPRINT_SPEED) * RUN_ANIM_MULT) / rDur,
+        fast
+      ),
+      0.6
+    )
+    walk.setEffectiveTimeScale(stride * wDur)
+    if (run) {
+      run.setEffectiveTimeScale(stride * rDur)
+      if (run.getEffectiveWeight() < 0.02) run.time = (walk.time / wDur) * rDur
+    }
   })
 
   return (

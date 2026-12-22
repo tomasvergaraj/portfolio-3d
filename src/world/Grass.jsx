@@ -4,6 +4,7 @@ import { OBJLoader, mergeBufferGeometries } from 'three-stdlib'
 import * as THREE from 'three'
 import { playerPos } from './playerState'
 import { sampleWind } from './wind'
+import { ease } from './damp'
 
 // Matas de pasto (tuft en OBJ, sin textura propia: lo recoloreamos verde) que se
 // mecen con el viento y se inclinan apartándose cuando el personaje pasa cerca
@@ -92,11 +93,12 @@ export function Grass({ items }) {
     m.instanceMatrix.needsUpdate = true
   }, [items, state])
 
-  useFrame((st) => {
+  useFrame((st, dt) => {
     const m = ref.current
     if (!m) return
     const t = st.clock.elapsedTime
     const w = sampleWind(t)
+    const k = ease(12, Math.min(dt, 0.05))
     for (let i = 0; i < items.length; i++) {
       const it = items[i]
       const s = state[i]
@@ -121,8 +123,8 @@ export function Grass({ items }) {
         bz += nx * kk
         bx += -nz * kk
       }
-      s.bx += (bx - s.bx) * 0.18
-      s.bz += (bz - s.bz) * 0.18
+      s.bx += (bx - s.bx) * k
+      s.bz += (bz - s.bz) * k
       // Compone: inclinación (ejes de mundo) ∘ giro propio de la mata.
       _eLean.set(s.bx, 0, s.bz)
       _qLean.setFromEuler(_eLean)

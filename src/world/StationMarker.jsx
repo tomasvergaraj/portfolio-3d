@@ -6,10 +6,32 @@ import { useStore } from '../store'
 import { StationModel, hasStationModel } from './StationModel'
 import { ModelBoundary } from './ModelBoundary'
 import { StationIcon } from './StationIcon'
+import { ease } from './damp'
 
 // Altura del faro sobre el suelo de la estación (para medir distancia a cámara).
 const BEACON_Y = 4.4
 const _beaconPos = new THREE.Vector3()
+
+// Posición en pantalla de la etiqueta. Si la estación está a la vista pero su
+// etiqueta queda cortada por un borde o bajo la barra superior, se arrima hacia
+// adentro. Las que están de verdad fuera de cuadro no se tocan.
+const LABEL_HALF = 100 // px, medio ancho de la etiqueta más grande
+const LABEL_TOP = 104 // px, bajo la barra superior
+const _p = new THREE.Vector3()
+function labelPosition(el, camera, size) {
+  _p.setFromMatrixPosition(el.matrixWorld)
+  // La etiqueta se achica con la distancia (distanceFactor 16).
+  const s = 16 / (2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.distanceTo(_p))
+  _p.project(camera)
+  let x = (_p.x * 0.5 + 0.5) * size.width
+  let y = (-_p.y * 0.5 + 0.5) * size.height
+  if (Math.abs(_p.x) < 1.12 && Math.abs(_p.y) < 1.12) {
+    const m = Math.min(LABEL_HALF * s + 8, size.width / 2)
+    x = THREE.MathUtils.clamp(x, m, size.width - m)
+    y = Math.max(y, LABEL_TOP)
+  }
+  return [x, y]
+}
 
 // ---- Monumentos por tipo -------------------------------------------------
 
@@ -110,7 +132,7 @@ export function StationMarker({ station, position }) {
   const overlayOpen = useStore((s) => s.active !== null || s.menusOpen > 0)
   const hasModel = hasStationModel(station.id)
 
-  useFrame((state) => {
+  useFrame((state, dt) => {
     const t = state.clock.elapsedTime
     const pulse = 0.5 + Math.sin(t * 2 + station.angle) * 0.5
     const focus = hovered || nearby
@@ -134,10 +156,11 @@ export function StationMarker({ station, position }) {
     // Monumento: rebote/escala al enfocar (hover o cercanía).
     if (monRef.current) {
       const target = focus ? 1.08 : 1
-      const ns = monRef.current.scale.x + (target - monRef.current.scale.x) * 0.15
+      const k = ease(10, Math.min(dt, 0.05))
+      const ns = monRef.current.scale.x + (target - monRef.current.scale.x) * k
       monRef.current.scale.setScalar(ns)
       const bob = hovered ? (Math.sin(t * 3) * 0.5 + 0.5) * 0.18 : 0
-      monRef.current.position.y += (bob - monRef.current.position.y) * 0.15
+      monRef.current.position.y += (bob - monRef.current.position.y) * k
     }
   })
 
@@ -191,7 +214,15 @@ export function StationMarker({ station, position }) {
 
       {/* Etiqueta flotante (oculta mientras hay un panel o menú abierto) */}
       {!overlayOpen && (
-      <Html position={[0, 5.4, 0]} center distanceFactor={16} occlude={false} pointerEvents="none">
+      <Html
+        position={[0, 5.4, 0]}
+        center
+        distanceFactor={16}
+        occlude={false}
+        pointerEvents="none"
+        calculatePosition={labelPosition}
+        zIndexRange={[4, 0]}
+      >
         <div
           style={{
             display: 'flex',

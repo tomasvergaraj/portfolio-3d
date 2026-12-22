@@ -34,6 +34,8 @@ export const useStore = create((set, get) => ({
   confettiN: 0,
   // mascota enfocada por la cámara (zoom al hacer clic), o null
   focusPet: null,
+  // true desde el primer paso del avatar (oculta la pista táctil)
+  walked: false,
   // nº de menús/overlays de UI abiertos (menú de Secciones, popup de Logros…).
   // Mientras sea > 0, el mundo 3D oculta las etiquetas flotantes que, al dibujarse
   // con <Html> en el DOM, se colarían por encima de cualquier menú.
@@ -64,6 +66,7 @@ export const useStore = create((set, get) => ({
   setProgress: (p) => set({ progress: p }),
   setReady: () => set({ ready: true }),
   celebrate: () => set((s) => ({ confettiN: s.confettiN + 1 })),
+  setWalked: () => set({ walked: true }),
   setFocusPet: (id) => set({ focusPet: id }),
   clearFocusPet: () => {
     if (get().focusPet !== null) set({ focusPet: null })

@@ -9,4 +9,6 @@ export const playerPos = new THREE.Vector3(0, 0.5, 6)
 // avatar reconstruye del root motion del clip y el Player aplica al cuerpo (este
 // rig no aplica el root motion solo); `jumpId` se incrementa al iniciar cada salto
 // (el avatar lo observa para disparar la animación una vez).
-export const playerMotion = { moving: false, sprint: false, jumping: false, jumpY: 0, jumpId: 0 }
+// `speed` es la velocidad horizontal real (u/s), ya con inercia y colisiones: de ella
+// salen la mezcla de reposo, caminata y carrera.
+export const playerMotion = { speed: 0, moving: false, sprint: false, jumping: false, jumpY: 0, jumpId: 0 }
