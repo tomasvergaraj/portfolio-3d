@@ -17,6 +17,16 @@ export function beginReveal(clockT) {
 const C1 = 1.70158
 const C3 = C1 + 1
 
+// Mismo "pop" para algo que aparece por su cuenta (las mascotas): `age` son los
+// segundos desde que se montó.
+export function popFactor(age) {
+  const p = age / 0.6
+  if (p <= 0) return 0
+  if (p >= 1) return 1
+  const t = p - 1
+  return 1 + C3 * t * t * t + C1 * t * t
+}
+
 export function revealFactor(clockT, dist) {
   if (startT === null) return 0 // aún no listo → oculto (el loader cubre)
   const delay = 0.12 + dist * 0.055 // más lejos del centro, más tarde

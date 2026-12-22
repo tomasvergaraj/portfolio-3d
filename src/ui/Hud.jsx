@@ -19,7 +19,7 @@ export function Hud({ onOpenMenu }) {
         <div className="topbar-left">
           <div className="brand">
             <span className="logo">
-              <img src="/logo.png" alt="Tomás Vergara" />
+              <img src="/logo.webp" alt="Tomás Vergara" />
             </span>
             <span className="who">
               <b>Tomás Vergara</b>

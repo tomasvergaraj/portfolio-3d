@@ -1,11 +1,11 @@
-// Genera toda la iconografía del navegador a partir de public/logo.png,
+// Genera toda la iconografía del navegador a partir de modelos-originales/logo.png,
 // redimensionando con jimp y empaquetando el favicon.ico.
 // Salidas en public/: favicon.ico, favicon-16/32/48.png, apple-touch-icon.png,
 // icon-192.png, icon-512.png, icon-512-maskable.png.
 import { Jimp } from 'jimp'
 import { writeFile } from 'node:fs/promises'
 
-const SRC = 'public/logo.png'
+const SRC = 'modelos-originales/logo.png'
 
 async function png(size) {
   const img = await Jimp.read(SRC)

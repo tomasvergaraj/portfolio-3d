@@ -1,4 +1,4 @@
-// Genera public/dog_fur.png a partir de la textura de color de dog_walk.glb,
+// Genera modelos-originales/dog_fur.png a partir de la textura de color de dog_walk.glb,
 // APLANANDO el gris del pelaje a un tono uniforme (quita las líneas oscuras del
 // lomo/cabeza) pero CONSERVANDO los tonos naranja (orejas/hocico/patas), los
 // blancos de los ojos y los oscuros (pupilas/contornos). Así Bruna queda con un
@@ -19,7 +19,7 @@ async function main() {
   const io = new NodeIO()
     .registerExtensions(ALL_EXTENSIONS)
     .registerDependencies({ 'meshopt.decoder': MeshoptDecoder })
-  const doc = await io.read('public/dog_walk.glb')
+  const doc = await io.read('modelos-originales/dog_walk.glb')
   const tex = doc.getRoot().listMaterials()[0].getBaseColorTexture()
   const bytes = Buffer.from(tex.getImage())
 
@@ -40,7 +40,7 @@ async function main() {
     flattened++
   }
   const out = await img.getBuffer('image/png')
-  await writeFile('public/dog_fur.png', out)
-  console.log('OK public/dog_fur.png', img.bitmap.width + 'x' + img.bitmap.height, '| pixeles aplanados:', flattened)
+  await writeFile('modelos-originales/dog_fur.png', out)
+  console.log('OK modelos-originales/dog_fur.png', img.bitmap.width + 'x' + img.bitmap.height, '| pixeles aplanados:', flattened)
 }
 main().catch((e) => { console.error(e.message); process.exit(1) })

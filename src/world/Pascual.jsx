@@ -1,18 +1,19 @@
 import React, { useRef, useState, useEffect, useMemo, useLayoutEffect } from 'react'
-import { useFBX, useAnimations } from '@react-three/drei'
+import { useGLTF, useAnimations } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { sampleHeight } from './terrain'
 import { petPos } from './petState'
 import { useStore } from '../store'
 import { PetLabel } from './PetLabel'
+import { popFactor } from './reveal'
 
 // "Pascual": un gato que deambula por la isla con su animación de caminar REAL.
 // Aparece en posición aleatoria, elige destinos al azar, camina hacia ellos (clip
 // de caminar activo) y al llegar se detiene un rato (clip en fade-out → pose
 // neutra), repitiendo. Al pasar el mouse muestra su nombre; al hacer clic la
 // cámara hace zoom hacia él.
-const URL = '/pascual_walk2.fbx'
+const URL = '/pascual.glb'
 const TARGET_H = 1.1 // alto objetivo del gato (auto-escala desde el bbox)
 const FACE_OFFSET = 0 // el modelo ya mira a +z = la dirección de avance (verificado)
 
@@ -35,10 +36,11 @@ function lerpAngle(a, b, t) {
 
 export function Pascual() {
   const group = useRef()
-  const fbx = useFBX(URL)
-  const { actions } = useAnimations(fbx.animations, group)
+  const { scene, animations } = useGLTF(URL)
+  const { actions } = useAnimations(animations, group)
   const walk = useRef(null)
   const breath = useRef()
+  const born = useRef(null)
   const st = useRef({ mode: 'pause', tx: 0, tz: 0, timer: 1, walking: false })
   const phase = useMemo(() => Math.random() * Math.PI * 2, [])
   const [hovered, setHovered] = useState(false)
@@ -47,23 +49,32 @@ export function Pascual() {
 
   // Auto-ajuste: escala a TARGET_H y apoya los pies en el suelo (bbox de bind).
   const { scale, lift } = useMemo(() => {
-    fbx.updateWorldMatrix(true, true)
-    const box = new THREE.Box3().setFromObject(fbx)
+    scene.updateWorldMatrix(true, true)
+    const box = new THREE.Box3().setFromObject(scene)
     const size = new THREE.Vector3()
     box.getSize(size)
     const s = TARGET_H / (size.y || 1)
     return { scale: s, lift: -box.min.y }
-  }, [fbx])
+  }, [scene])
 
   useLayoutEffect(() => {
-    fbx.traverse((o) => {
+    scene.traverse((o) => {
       if (o.isMesh || o.isSkinnedMesh) {
         o.castShadow = true
         o.receiveShadow = false
         o.frustumCulled = false
+        // Phong, como en su FBX original: sin luz de entorno. Con el material
+        // estándar del GLB, el HDRI azulado le tiñe el pelaje gris de violeta.
+        if (!o.material.isMeshPhongMaterial) {
+          o.material = new THREE.MeshPhongMaterial({
+            map: o.material.map,
+            specular: '#ffffff',
+            shininess: 0,
+          })
+        }
       }
     })
-  }, [fbx])
+  }, [scene])
 
   const pickTarget = () => {
     const ang = Math.random() * Math.PI * 2
@@ -104,7 +115,8 @@ export function Pascual() {
     if (breath.current) {
       const rest = s.mode === 'pause' ? 1 : 0.3
       const b = rest * 0.04 * (0.5 + 0.5 * Math.sin(t * 1.9 + phase))
-      breath.current.scale.set(1 - b * 0.5, 1 + b, 1 - b * 0.5)
+      const k = popFactor(t - (born.current ??= t)) // aparece con un pop
+      breath.current.scale.set((1 - b * 0.5) * k, (1 + b) * k, (1 - b * 0.5) * k)
     }
 
     if (s.mode === 'pause') {
@@ -159,12 +171,10 @@ export function Pascual() {
     >
       <group ref={breath}>
         <group scale={scale}>
-          <primitive object={fbx} position={[0, lift, 0]} rotation={[0, 0, 0]} />
+          <primitive object={scene} position={[0, lift, 0]} rotation={[0, 0, 0]} />
         </group>
       </group>
       <PetLabel name="Pascual" show={(hovered || focused) && !modalOpen} />
     </group>
   )
 }
-
-useFBX.preload(URL)

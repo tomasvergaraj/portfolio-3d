@@ -17,9 +17,10 @@ import { playerMotion } from './playerState'
 //        flipv --diffuse=tmp/Image_0.jpg --normal=tmp/Image_1.jpg
 //      (flipv corrige el convenio de UV FBX↔glTF; sin él la textura sale a manchas)
 //   4) optimize-avatar de walk/run con 'anim' (solo huesos + clip).
-// avatar.glb trae malla + esqueleto + clip de reposo; avatar_walk/run.glb traen
+//   4) node scripts/simplify-skinned.mjs modelos-originales/avatar.glb public/avatar-v2.glb 16000
+// avatar-v2.glb trae malla + esqueleto + clip de reposo; avatar_walk/run.glb traen
 // SOLO el clip (huesos sin malla), que se reaplica al esqueleto por nombre.
-export const AVATAR_MODEL_URL = '/avatar.glb' // malla + esqueleto + clip de reposo
+export const AVATAR_MODEL_URL = '/avatar-v2.glb' // malla (16K tris) + esqueleto + clip de reposo
 export const AVATAR_WALK_URL = '/avatar_walk.glb' // solo clip de caminar (in place)
 export const AVATAR_RUN_URL = '/avatar_run.glb' // solo clip de correr (in place)
 export const AVATAR_JUMP_URL = '/avatar_jump.glb' // solo clip de salto (one-shot)

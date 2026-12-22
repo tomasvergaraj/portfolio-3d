@@ -239,7 +239,7 @@ export const STATIONS = [
 
           <div className="proj">
             <div className="pj-top">
-              <ProjBadge src="/logo-nexofitness.png" />
+              <ProjBadge src="/logo-nexofitness.webp" />
               <span className="pj-tag">SaaS</span>
             </div>
             <h4>Nexo Fitness</h4>
@@ -391,7 +391,7 @@ export const STATIONS = [
 
           <div className="proj">
             <div className="pj-top">
-              <ProjBadge src="/logo-bugueno.png" bg="#16202e" />
+              <ProjBadge src="/logo-bugueno.webp" bg="#16202e" />
               <span className="pj-tag">Landing</span>
             </div>
             <h4>Bugueño Hormigones</h4>

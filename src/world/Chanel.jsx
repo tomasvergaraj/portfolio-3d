@@ -6,6 +6,7 @@ import { sampleHeight } from './terrain'
 import { petPos } from './petState'
 import { useStore } from '../store'
 import { PetLabel } from './PetLabel'
+import { popFactor } from './reveal'
 
 // "Chanel": una gata que deambula por la isla con su animación de caminar real.
 // Mismo comportamiento errante que Pascual y Bruna: elige destinos al azar, camina
@@ -28,12 +29,13 @@ import { PetLabel } from './PetLabel'
 // oscuras): scripts/make-chanel-tabby (warm + saturación + contraste + rolloff de
 // altas luces) sobre el atlas suavizado. (El patrón es camo de Meshy, no rayas
 // clásicas: es lo más cercano sin repintar la textura a mano.)
-const URL = '/chanel-v4.glb'
+// v5 = la misma malla decimada de 145K a 11K triángulos (scripts/simplify-skinned).
+const URL = '/chanel-v5.glb'
 // Mapas de detalle de Meshy (normal + rugosidad): SIN ellos, los parches del
 // color base se ven planos y "cuadrados"; CON ellos el pelaje recupera el detalle
 // orgánico (pelo) del modelo original. Se aplican en runtime sobre las UVs del GLB.
-const NORMAL_URL = '/chanel_normal.png'
-const ROUGH_URL = '/chanel_rough.png'
+const NORMAL_URL = '/chanel_normal.webp'
+const ROUGH_URL = '/chanel_rough.webp'
 // El bbox de bind incluye la cola levantada → infla el alto. TARGET_H ajusta el
 // tamaño en el mundo (la gata es algo más pequeña que la perra y que Pascual).
 const TARGET_H = 1.05 // alto objetivo de la gata (auto-escala desde el bbox de bind)
@@ -67,6 +69,7 @@ function lerpAngle(a, b, t) {
 export function Chanel() {
   const group = useRef()
   const breath = useRef()
+  const born = useRef(null)
   // Una sola instancia: escena directa (clonar un skinned mesh rompe el esqueleto).
   const { scene, animations } = useGLTF(URL)
   // Quita las pistas de escala del clip (encogían a la gata al caminar); conserva
@@ -169,7 +172,8 @@ export function Chanel() {
     if (breath.current) {
       const rest = s.mode === 'pause' ? 1 : 0.3
       const b = rest * 0.04 * (0.5 + 0.5 * Math.sin(t * 2.0 + phase))
-      breath.current.scale.set(1 - b * 0.5, 1 + b, 1 - b * 0.5)
+      const k = popFactor(t - (born.current ??= t)) // aparece con un pop
+      breath.current.scale.set((1 - b * 0.5) * k, (1 + b) * k, (1 - b * 0.5) * k)
     }
 
     if (s.mode === 'pause') {
@@ -231,7 +235,3 @@ export function Chanel() {
     </group>
   )
 }
-
-useGLTF.preload(URL)
-useTexture.preload(NORMAL_URL)
-useTexture.preload(ROUGH_URL)

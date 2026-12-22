@@ -6,12 +6,13 @@ import { sampleHeight } from './terrain'
 import { petPos } from './petState'
 import { useStore } from '../store'
 import { PetLabel } from './PetLabel'
+import { popFactor } from './reveal'
 
 // "Bruna": una perra que deambula por la isla con su animación de caminar real
 // (modelo antiguo dog_walk.glb). Mismo comportamiento errante que Pascual: elige
 // destinos al azar, camina hacia ellos y al llegar descansa, repitiendo. Al pasar
 // el mouse muestra su nombre; al hacer clic la cámara hace zoom hacia ella.
-const URL = '/dog_walk.glb'
+const URL = '/dog-v2.glb'
 // El Armature del glb trae un scale interno de 0.01: el bbox del skinned mesh no
 // es fiable, así que la escala se fija a mano. El clip "Unreal Take" tenía el
 // hueso raíz (Hips) con escala constante 0.76 → la perra se ENCOGÍA al caminar y
@@ -24,7 +25,7 @@ const FACE_OFFSET = Math.PI / 2
 // aplanó a un tono uniforme (sin las líneas oscuras de lomo/cabeza) PERO se
 // conservaron los naranjas (orejas/hocico/patas) y los ojos. La usamos como mapa
 // de color, apagando el emisivo (que volvía a dibujar las líneas) y en mate.
-const FUR_TEX = '/dog_fur.png'
+const FUR_TEX = '/dog_fur.webp'
 
 const WALK_SPEED = 2.7 // u/s (trote de perro, algo más vivo que el gato)
 const ANIM_TS = 1.25 // velocidad del clip de caminar
@@ -46,6 +47,7 @@ function lerpAngle(a, b, t) {
 export function Bruna() {
   const group = useRef()
   const breath = useRef()
+  const born = useRef(null)
   // Una sola instancia: escena directa (clonar un skinned mesh rompe el esqueleto).
   const { scene, animations } = useGLTF(URL)
   // Quita las pistas de escala del clip (la de Hips encogía a la perra al
@@ -136,7 +138,8 @@ export function Bruna() {
     if (breath.current) {
       const rest = s.mode === 'pause' ? 1 : 0.3
       const b = rest * 0.045 * (0.5 + 0.5 * Math.sin(t * 1.8 + phase))
-      breath.current.scale.set(1 - b * 0.5, 1 + b, 1 - b * 0.5)
+      const k = popFactor(t - (born.current ??= t)) // aparece con un pop
+      breath.current.scale.set((1 - b * 0.5) * k, (1 + b) * k, (1 - b * 0.5) * k)
     }
 
     if (s.mode === 'pause') {
@@ -198,6 +201,3 @@ export function Bruna() {
     </group>
   )
 }
-
-useGLTF.preload(URL)
-useTexture.preload(FUR_TEX)

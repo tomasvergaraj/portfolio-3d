@@ -8,7 +8,7 @@ import { sampleWind } from './wind'
 // distribución que calcula Scenery para las flores procedurales. El GLB trae 7
 // variantes (macizos y flores sueltas) que comparten un único material; cada
 // variante se dibuja como un InstancedMesh (barato: ~1 draw call por variante).
-const URL = '/Flowers.glb'
+const URL = '/Flowers-v2.glb'
 const TARGET_H = 0.5 // altura objetivo de cada flor/macizo en el mundo
 const _o = new THREE.Object3D()
 

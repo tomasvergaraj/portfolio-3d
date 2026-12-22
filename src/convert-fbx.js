@@ -50,6 +50,19 @@ async function bakeTextures(obj) {
   }
 }
 
+// FBXLoader devuelve el modelo ANTES de que terminen de decodificarse sus texturas
+// embebidas (image sigue en null). Sin esta espera se exportaban sin textura.
+async function waitTextures(obj, timeoutMs = 8000) {
+  const texs = new Set()
+  obj.traverse((o) => {
+    const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []
+    for (const m of mats) for (const key of TEX_KEYS) if (m[key]) texs.add(m[key])
+  })
+  const pending = () => [...texs].some((t) => !t.image || !(t.image.width || t.image.naturalWidth))
+  const t0 = performance.now()
+  while (pending() && performance.now() - t0 < timeoutMs) await new Promise((r) => setTimeout(r, 50))
+}
+
 async function convertFBX(url, opts = {}) {
   const { stripMesh = false } = opts
   const loader = new FBXLoader()
@@ -63,6 +76,7 @@ async function convertFBX(url, opts = {}) {
     })
     for (const m of meshes) if (m.parent) m.parent.remove(m)
   } else {
+    await waitTextures(obj)
     await bakeTextures(obj)
   }
 
