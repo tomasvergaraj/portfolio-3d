@@ -26,7 +26,7 @@ export function Achievement() {
   return (
     <div className="ach-wrap" aria-live="polite">
       <AnimatePresence>
-        {show && (
+        {show && id && (
           <motion.div
             key={id}
             className="ach"

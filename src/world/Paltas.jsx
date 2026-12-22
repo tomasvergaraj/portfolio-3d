@@ -46,7 +46,10 @@ export function Paltas({ reducedMotion }) {
     () => new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9, emissive: '#5d6b22', emissiveIntensity: 0.55 }),
     []
   )
-  const items = useMemo(() => SPOTS.map(([x, z]) => ({ x, z, y: sampleHeight(x, z) + 0.62, gone: 0 })), [])
+  const items = useMemo(() => {
+    const { paltas } = useStore.getState().found // las de visitas anteriores ya no están
+    return SPOTS.map(([x, z], i) => ({ x, z, y: sampleHeight(x, z) + 0.62, gone: paltas.includes(i) ? GONE : 0 }))
+  }, [])
 
   useFrame((state, dt) => {
     const m = ref.current
@@ -57,9 +60,9 @@ export function Paltas({ reducedMotion }) {
     hint.t += Math.min(dt, 0.05)
     const up = THREE.MathUtils.smoothstep(hint.t, 0, 0.5) * (1 - THREE.MathUtils.smoothstep(hint.t, hint.dur - 0.7, hint.dur)) || 0
     items.forEach((p, i) => {
-      if (p.gone) p.gone += Math.min(dt, 0.05)
+      if (found.paltas.includes(i)) p.gone += Math.min(dt, 0.05)
+      else if (p.gone) p.gone = 0 // se reiniciaron los logros
       else if (ready && !active && Math.hypot(playerPos.x - p.x, playerPos.z - p.z) < PICK_R) {
-        p.gone = 0.001
         pickSfx(found.paltas.length)
         mark('paltas', i)
         // La última la anuncia el logro.

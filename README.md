@@ -102,7 +102,17 @@ Los rótulos, las pantallas y las ventanas los pone el sitio: si cambias medidas
 
 ## Buscadores y redes
 
-`scripts/static-html.mjs` arma, al compilar, el título, la descripción, los datos para compartir y una copia de todo el contenido en HTML para quien no ejecuta JavaScript. Sale de `src/data/`, así que no hay que mantenerlo aparte. Si cambia el dominio, edita `SITE_URL` en `src/data/profile.js`, `public/robots.txt` y `public/sitemap.xml`. La imagen para compartir es `public/og.jpg` (1200×630).
+`scripts/static-html.mjs` arma, al compilar, el título, la descripción, los datos para compartir y una copia de todo el contenido en HTML para quien no ejecuta JavaScript. Sale de `src/data/`, así que no hay que mantenerlo aparte. También genera `robots.txt` y `sitemap.xml`. Si agregas un dominio propio en Vercel, la siguiente publicación lo usa sola; aparte, cambia `SITE_URL` en `src/data/profile.js` y regenera el CV, que lleva la dirección impresa.
+
+La imagen para compartir es `public/og-isla.jpg` (1200×630). Con el sitio corriendo se rehace así:
+
+```bash
+node scripts/og.mjs
+```
+
+## Estadísticas
+
+`src/analytics.js` usa Vercel Web Analytics, sin cookies ni datos personales. Se activa una vez en Vercel: proyecto → **Analytics** → **Enable**, y luego hay que volver a publicar. Cada sección, proyecto y acción aparece como una ruta: `/proyectos/nexo-factura`, `/explorar`, `/accion/cv`, `/accion/formulario`…
 
 ### Agregar un proyecto
 

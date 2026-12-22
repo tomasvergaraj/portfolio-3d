@@ -14,6 +14,7 @@ import { useMenuOverlay } from './useMenuOverlay'
 export function Achievements() {
   const t = useT()
   const found = useStore((s) => s.found)
+  const reset = useStore((s) => s.resetFound)
   const [panel, setPanel] = useState(false)
   // Con el panel de logros abierto, oculta las etiquetas flotantes del mundo 3D.
   useMenuOverlay(panel)
@@ -74,6 +75,11 @@ export function Achievements() {
                 )
               })}
             </ul>
+            {ACHIEVEMENTS.some((a) => found[a.id].length > 0) && (
+              <button className="ach-reset" onClick={reset}>
+                {t.resetFound}
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

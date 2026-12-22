@@ -79,7 +79,7 @@ button {
 }
 .cover h1 {
   margin: 0;
-  font-family: "Space Grotesk";
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-weight: 700;
   font-size: clamp(42px, 5.6vw, 76px);
   line-height: 0.98;
@@ -87,7 +87,7 @@ button {
 }
 .cover-role {
   margin: 16px 0 0;
-  font-family: "Space Grotesk";
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-weight: 500;
   font-size: clamp(19px, 1.9vw, 25px);
   color: var(--accent);
@@ -242,7 +242,7 @@ button {
 }
 .brand b {
   display: block;
-  font-family: "Space Grotesk";
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-weight: 600;
   font-size: 15px;
 }
@@ -367,7 +367,7 @@ button {
 }
 .pop h2 {
   margin: 0 0 12px;
-  font-family: "Space Grotesk";
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-size: 16px;
   font-weight: 600;
 }
@@ -461,7 +461,7 @@ kbd {
   line-height: 1.2;
 }
 .ach-pop-meta b {
-  font-family: "Space Grotesk";
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-weight: 600;
   font-size: 15px;
   color: var(--ink);
@@ -470,6 +470,22 @@ kbd {
 .ach-pop-meta small {
   font-size: 12.5px;
   color: var(--ink-soft);
+}
+.ach-reset {
+  display: block;
+  margin: 10px auto 0;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ach-reset:hover {
+  color: var(--ink);
 }
 .ach-list {
   list-style: none;
@@ -615,7 +631,7 @@ kbd {
   background: var(--ink);
 }
 .prompt b {
-  font-family: "Space Grotesk";
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-weight: 600;
 }
 .prompt kbd {
@@ -667,7 +683,7 @@ kbd {
   color: var(--ink-soft);
 }
 .notice-text b {
-  font-family: "Space Grotesk";
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-weight: 600;
   font-size: 15px;
   color: var(--ink);
@@ -715,7 +731,7 @@ kbd {
   color: #a9772e;
 }
 .ach-text b {
-  font-family: "Space Grotesk";
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-weight: 600;
   font-size: 15px;
   color: var(--ink);
@@ -870,7 +886,7 @@ kbd {
   border: 0;
   background: none;
   color: var(--ink);
-  font-family: "Space Grotesk";
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-size: 16px;
   font-weight: 600;
   text-align: left;
@@ -893,7 +909,7 @@ kbd {
 
 /* ===== Contenido de páginas ===== */
 .ov-title {
-  font-family: "Space Grotesk";
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-weight: 600;
   font-size: clamp(28px, 5vw, 46px);
   line-height: 1.04;
@@ -915,7 +931,7 @@ kbd {
 
 .panel-body h2 {
   margin: 0;
-  font-family: "Space Grotesk";
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -940,7 +956,7 @@ kbd {
 }
 .fact-row dd {
   margin: 3px 0 0;
-  font-family: "Space Grotesk";
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-size: 16.5px;
   font-weight: 600;
 }
@@ -964,7 +980,7 @@ kbd {
 }
 .pj-row b {
   display: block;
-  font-family: "Space Grotesk";
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-size: 18px;
   font-weight: 600;
   line-height: 1.2;
@@ -1058,7 +1074,7 @@ kbd {
 }
 .pj-head h1 {
   margin: 0;
-  font-family: "Space Grotesk";
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-size: clamp(27px, 3vw, 36px);
   font-weight: 600;
   line-height: 1.08;
@@ -1336,7 +1352,7 @@ textarea.form-field {
   border: 0;
   padding: 13px 22px;
   border-radius: 13px;
-  font-family: "Space Grotesk";
+  font-family: "Space Grotesk", system-ui, sans-serif;
   font-size: 14.5px;
   font-weight: 600;
   cursor: pointer;
@@ -1473,7 +1489,7 @@ body.has-touch .desk-only {
     display: none;
   }
 }
-@media (max-width: 1060px) {
+@media (max-width: 1140px) {
   .lang-btn {
     display: none; /* sigue en la ayuda */
   }

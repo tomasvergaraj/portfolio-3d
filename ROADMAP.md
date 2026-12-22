@@ -148,7 +148,7 @@ Nada de esto es obligatorio para ver los proyectos: es lo que se encuentra quien
 | 6.3 | Guía para el visitante ✅ | Un botón dice qué se puede hacer al acercarse (tecla F o toque) y el panel de logros explica los seis que hay. |
 | 6.4 | Modelos en Blender ✅ | Escritorio, taller, torre y kiosco nuevos; la casa y la fuente conservan su forma. Todos con sombra de contacto horneada, en `public/monumentos.glb` (301 KB). |
 
-**Medido:** 3,1 MB de descarga inicial, unas 128 órdenes de dibujo y 242.000 triángulos por cuadro. Antes de esta fase eran unas 115 y 209.000: la fluidez en equipos reales sigue pendiente de medir.
+**Medido:** 3,1 MB de descarga inicial, unas 128 órdenes de dibujo y 242.000 triángulos por cuadro. Antes de esta fase eran unas 115 y 209.000. La fluidez en equipos reales es buena, según lo que comprobaste.
 
 **Sin motor de física:** la pelota usa código propio, para no sumar cerca de 1,6 MB.
 
@@ -157,12 +157,13 @@ Nada de esto es obligatorio para ver los proyectos: es lo que se encuentra quien
 ## Orden recomendado
 
 1. ~~Fase 0 completa.~~ Lista.
-2. ~~Fase 1.~~ Lista; falta medir fps en equipos reales.
+2. ~~Fase 1.~~ Lista.
 3. ~~Fase 2.~~ Lista.
 4. ~~Fase 3.~~ Lista.
 5. ~~Fase 4.~~ Lista.
 6. ~~5.1 y 5.3.~~ Listas.
 7. ~~5.2.~~ Lista.
-8. ~~Fase 6.~~ Lista; falta medir fps en equipos reales.
+8. ~~Fase 6.~~ Lista.
+9. Después de la fase 6: logros guardados entre visitas ✅, imagen para compartir al día ✅, estadísticas sin cookies ✅ (falta activarlas en Vercel) y sitio preparado para un dominio propio ✅ (falta elegirlo).
 
 **Lo que dejaría fuera por ahora:** motor de física, más mascotas o más efectos. Suman peso y no ayudan a que alguien entienda tu trabajo.

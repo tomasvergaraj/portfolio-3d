@@ -22,6 +22,17 @@ const initialLang = () => {
   }
 }
 
+// Logros de visitas anteriores. Lo que no calce con la lista actual se descarta.
+const noneFound = () => Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, []]))
+const savedFound = () => {
+  const found = noneFound()
+  try {
+    const saved = JSON.parse(localStorage.getItem('nx-logros'))
+    for (const a of ACHIEVEMENTS) if (Array.isArray(saved?.[a.id])) found[a.id] = [...new Set(saved[a.id])].slice(0, a.total)
+  } catch {}
+  return found
+}
+
 // Estado compartido entre el mundo 3D (que escribe la proximidad) y la
 // interfaz React (que reacciona). Mantener esto fuera de los componentes
 // evita re-renderizar el lienzo en cada frame.
@@ -41,9 +52,9 @@ export const useStore = create((set, get) => ({
   // true cuando el visitante dejó la portada (o llegó directo a una sección)
   entered: false,
   lang: initialLang(),
-  // avance de cada logro (data/achievements.js): ids de lo ya encontrado en esta
-  // visita. Idea del folio de Bruno Simon: recompensar el recorrer el mundo.
-  found: Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, []])),
+  // avance de cada logro (data/achievements.js): ids de lo ya encontrado. Se guarda
+  // entre visitas. Idea del folio de Bruno Simon: recompensar el recorrer el mundo.
+  found: savedFound(),
   // último logro completado, o null. El toast observa su cambio.
   unlocked: null,
   // progreso de carga 0–100 y bandera de listo
@@ -101,6 +112,7 @@ export const useStore = create((set, get) => ({
     const done = list.length === ACHIEVEMENTS.find((a) => a.id === ach).total
     set({ found: { ...found, [ach]: list }, ...(done && { unlocked: ach }) })
   },
+  resetFound: () => set({ found: noneFound(), unlocked: null }),
   setProgress: (p) => set({ progress: p }),
   setReady: () => set({ ready: true }),
   celebrate: (at = null) => set((s) => ({ confettiN: s.confettiN + 1, confettiAt: at })),
@@ -114,6 +126,13 @@ export const useStore = create((set, get) => ({
   exitMenu: () => set((s) => ({ menusOpen: Math.max(0, s.menusOpen - 1) })),
   setQuality: (quality) => set({ quality }),
 }))
+
+useStore.subscribe((s, prev) => {
+  if (s.found === prev.found) return
+  try {
+    localStorage.setItem('nx-logros', JSON.stringify(s.found))
+  } catch {}
+})
 
 // En desarrollo, exponemos el store para que el script de captura (Playwright)
 // pueda abrir paneles de forma determinista. No afecta a producción.

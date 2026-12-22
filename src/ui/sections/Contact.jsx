@@ -2,6 +2,7 @@ import React from 'react'
 import emailjs from '@emailjs/browser'
 import { useProfile, useT } from '../../i18n'
 import { CONTACT } from '../../data/profile'
+import { formSent } from '../../analytics'
 import { BrandIcon } from '../BrandIcon'
 
 // Claves de EmailJS — las mismas del portafolio 2D (mismo servicio/plantilla, así
@@ -39,6 +40,7 @@ function ContactForm() {
         EMAILJS_PUBLIC_KEY
       )
       setStatus('success')
+      formSent()
       setForm({ name: '', email: '', subject: '', message: '' })
     } catch (err) {
       console.error('Error al enviar el correo:', err)

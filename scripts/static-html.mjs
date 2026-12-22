@@ -3,8 +3,14 @@
 //   cover: la portada, visible antes de que cargue JavaScript; React la reemplaza.
 //   full:  todo el contenido, para quien no tiene JavaScript (y para los robots de
 //          buscadores y redes que no lo ejecutan). Va dentro de <noscript>.
-import { CONTACT, PROFILE, SITE_2D, SITE_URL, TOOLS } from '../src/data/profile.js'
+import { CONTACT, PROFILE, SITE_2D, SITE_URL as DEFAULT_URL, TOOLS } from '../src/data/profile.js'
 import { PROJECTS } from '../src/data/projects.js'
+
+// Con un dominio propio en Vercel, se usa ese sin tocar el código: Vercel lo informa al
+// compilar. Si no, la dirección de siempre.
+const domain = process.env.VERCEL_PROJECT_PRODUCTION_URL
+const SITE_URL = domain && !domain.endsWith('.vercel.app') ? `https://${domain}/` : DEFAULT_URL
+const OG_IMAGE = `${SITE_URL}og-isla.jpg`
 
 const p = PROFILE.es
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
@@ -41,7 +47,7 @@ const person = {
   name: p.name,
   jobTitle: p.role,
   url: SITE_URL,
-  image: `${SITE_URL}og.jpg`,
+  image: OG_IMAGE,
   email: `mailto:${CONTACT.email}`,
   address: { '@type': 'PostalAddress', addressLocality: 'Quillota', addressCountry: 'CL' },
   worksFor: [
@@ -61,14 +67,14 @@ const head = `<title>${esc(title)}</title>
     <meta property="og:url" content="${SITE_URL}" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(p.pitch)}" />
-    <meta property="og:image" content="${SITE_URL}og.jpg" />
-    <meta property="og:image:secure_url" content="${SITE_URL}og.jpg" />
+    <meta property="og:image" content="${OG_IMAGE}" />
+    <meta property="og:image:secure_url" content="${OG_IMAGE}" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Isla 3D del portafolio de ${esc(p.name)}" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="${SITE_URL}og.jpg" />
+    <meta name="twitter:image" content="${OG_IMAGE}" />
     <script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>`
 
 // Los mismos datos en /contenido.json, para que el portafolio 2D los tome de aquí.
@@ -78,7 +84,13 @@ const content = { contact: CONTACT, profile: PROFILE, tools: TOOLS, projects: PR
 export const staticHtml = () => ({
   name: 'static-html',
   generateBundle() {
-    this.emitFile({ type: 'asset', fileName: 'contenido.json', source: JSON.stringify(content, null, 2) })
+    const emit = (fileName, source) => this.emitFile({ type: 'asset', fileName, source })
+    emit('contenido.json', JSON.stringify(content, null, 2))
+    emit('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`)
+    emit(
+      'sitemap.xml',
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${SITE_URL}</loc></url>\n</urlset>\n`
+    )
   },
   transformIndexHtml: {
     order: 'pre',
