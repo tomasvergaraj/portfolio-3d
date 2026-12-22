@@ -6,7 +6,7 @@ import { STATIONS, stationPosition } from '../data/stations'
 // Camino de roca: enlosa el modelo walkway-stone.fbx a lo largo de cada camino
 // (del centro a cada estación). Mide el modelo al cargarlo para auto-escalarlo
 // al ancho del camino y repetirlo por su largo.
-const WALK_URL = '/walkway-stone.fbx'
+export const WALK_URL = '/walkway-stone.fbx'
 const PATH_W = 2.4 // ancho del camino
 const PATH_Y = 0.735 // justo sobre la base del camino
 

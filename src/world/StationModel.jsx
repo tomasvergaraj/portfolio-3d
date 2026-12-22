@@ -27,4 +27,6 @@ export function StationModel({ id }) {
   )
 }
 
-for (const m of Object.values(STATION_MODEL)) preloadModel(m.url)
+export const STATION_MODEL_URLS = Object.values(STATION_MODEL).map((m) => m.url)
+
+for (const url of STATION_MODEL_URLS) preloadModel(url)

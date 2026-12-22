@@ -1,7 +1,7 @@
 import React from 'react'
 
-// Si el modelo 3D falla al cargar/parsear (archivo ausente, FBX corrupto, etc.)
-// caemos al avatar de primitivas en vez de romper toda la escena.
+// Si un recurso 3D falla al cargar/parsear (archivo ausente, FBX corrupto, etc.)
+// mostramos su alternativa (`fallback`) en vez de romper toda la escena.
 export class ModelBoundary extends React.Component {
   constructor(props) {
     super(props)
@@ -11,7 +11,7 @@ export class ModelBoundary extends React.Component {
     return { failed: true }
   }
   componentDidCatch(err) {
-    console.warn('Avatar 3D no disponible, usando primitivas:', err?.message || err)
+    console.warn('Recurso 3D no disponible, se usa la alternativa:', err?.message || err)
   }
   render() {
     return this.state.failed ? this.props.fallback : this.props.children

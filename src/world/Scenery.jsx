@@ -10,8 +10,8 @@ import { Flowers, FLOWER_COLOR_COUNT } from './Flowers'
 import { WildFlowers } from './WildFlowers'
 import { sampleHeight } from './terrain'
 
-const TREE_URLS = ['/Tree.glb', '/Tree2.glb']
-const ROCK_URL = '/Resource_Rock_1.fbx'
+export const TREE_URLS = ['/Tree.glb', '/Tree2.glb']
+export const ROCK_URL = '/Resource_Rock_1.fbx'
 const TREE_H = 3.6
 const ROCK_H = 0.9
 

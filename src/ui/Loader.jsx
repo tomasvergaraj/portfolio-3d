@@ -1,27 +1,22 @@
 import React, { useEffect } from 'react'
-import { useProgress } from '@react-three/drei'
 import { AnimatePresence, motion } from 'motion/react'
 import { useStore } from '../store'
 
+// Sin ningún avance durante este tiempo damos la carga por detenida y entramos
+// igual: lo que falte aparece con su alternativa. Mientras avance, se espera.
+const STALL_MS = 15000
+
 export function Loader() {
-  const { progress, active } = useProgress()
+  // Avance de los recursos esenciales (lo publica world/Essentials.jsx).
+  const progress = useStore((s) => s.progress)
   const ready = useStore((s) => s.ready)
   const setReady = useStore((s) => s.setReady)
 
   useEffect(() => {
-    // Marca listo cuando la carga termina (con un respiro para evitar parpadeos).
-    if (!active && progress >= 100) {
-      const t = setTimeout(setReady, 450)
-      return () => clearTimeout(t)
-    }
-  }, [active, progress, setReady])
-
-  useEffect(() => {
-    // Red de seguridad: si algún recurso externo (p. ej. el HDRI) no llega,
-    // entramos igual al mundo en vez de quedar cargando para siempre.
-    const safety = setTimeout(setReady, 6000)
-    return () => clearTimeout(safety)
-  }, [setReady])
+    // Con todo listo, un respiro corto para evitar parpadeos.
+    const t = setTimeout(setReady, progress >= 100 ? 450 : STALL_MS)
+    return () => clearTimeout(t)
+  }, [progress, setReady])
 
   return (
     <AnimatePresence>

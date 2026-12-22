@@ -13,7 +13,7 @@ import { sampleWind } from './wind'
 // geometría) en vez de un clon por mata. El vaivén/inclinación se escribe por
 // instancia cada frame (igual que WildFlowers), componiendo el giro propio de la
 // mata con la inclinación de viento/jugador vía cuaterniones.
-const GRASS_URL = '/grass2.obj'
+export const GRASS_URL = '/grass2.obj'
 const GRASS_H = 0.55
 const BEND_RADIUS = 2.4 // distancia a la que el pasto reacciona al personaje
 const BEND_MAX = 0.8 // inclinación máxima (rad)

@@ -21,6 +21,7 @@ import { Leaves, DayNight, Butterflies, Fireflies, Birds } from './Ambiance'
 import { Lanterns } from './Lanterns'
 import { Confetti } from './Confetti'
 import { Dust } from './Dust'
+import { Essentials, ENV_URL, FOUNTAIN_URL } from './Essentials'
 import { beginReveal } from './reveal'
 import { useStore } from '../store'
 import { STATIONS, stationPosition } from '../data/stations'
@@ -67,11 +68,17 @@ export function Scene({ reducedMotion = false }) {
       {/* Relleno frío desde el lado opuesto: separa las siluetas del fondo */}
       <directionalLight position={[-12, 9, -10]} intensity={0.38} color="#bcd7ff" />
 
-      {/* Iluminación basada en imagen para reflejos suaves; si la red no la
-          entrega, la escena ya está iluminada y esto simplemente no aparece. */}
-      <Suspense fallback={null}>
-        <Environment preset="park" />
-      </Suspense>
+      {/* Iluminación basada en imagen para reflejos suaves. El HDRI se sirve desde
+          public/ (no de un CDN) y va dentro del boundary: si no carga, la escena
+          sigue con sus luces analíticas en vez de caerse la app completa. */}
+      <ModelBoundary fallback={null}>
+        <Suspense fallback={null}>
+          <Environment files={ENV_URL} />
+        </Suspense>
+      </ModelBoundary>
+
+      {/* Informa al loader cuándo está listo lo esencial del mundo */}
+      <Essentials />
 
       <Island />
 
@@ -85,7 +92,7 @@ export function Scene({ reducedMotion = false }) {
       {/* Fuente en el centro de la plaza, con su chorro de agua */}
       <ModelBoundary fallback={null}>
         <Suspense fallback={null}>
-          <Instance url="/Fountain.obj" position={[0, 0, 0]} targetH={2.6} />
+          <Instance url={FOUNTAIN_URL} position={[0, 0, 0]} targetH={2.6} />
         </Suspense>
       </ModelBoundary>
       <FountainSpray position={[0, 0, 0]} reducedMotion={reducedMotion} />
