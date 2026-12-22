@@ -32,8 +32,8 @@ El proyecto genera estáticos en `dist/`. Sirve para cualquier hosting estático
 
 ## Controles
 
-- **Escritorio**: `W A S D` o flechas para moverse; `E` / `Enter` para entrar a una parada; `Escape` para volver. También se puede hacer clic en un monumento o usar el botón **Secciones**.
-- **Móvil**: joystick abajo a la izquierda y botón **Entrar** abajo a la derecha.
+- **Escritorio**: `W A S D`, flechas o clic en el suelo para moverse; `Shift` para correr; `Espacio` para saltar; `E` / `Enter` para entrar a una parada; `Escape` para volver. También se puede hacer clic en un monumento o usar el botón **Secciones**.
+- **Móvil**: toca el suelo para caminar o usa el joystick; el botón **Entrar** está abajo a la derecha.
 
 ## Cómo personalizarlo
 

@@ -56,18 +56,22 @@ Implementada el 22 de diciembre de 2026. **Falta medir los fps en un computador 
 
 ---
 
-## Fase 2 · Animación, cámara y movimiento
+## Fase 2 · Animación, cámara y movimiento ✅
 
-| # | Mejora | Detalle | Tamaño |
-| --- | --- | --- | --- |
-| 2.1 | **Suavizado independiente de los fps** | El giro del avatar, el rebote de monumentos, el pasto y las mascotas usan factores fijos por frame: a 120 Hz se mueven al doble de velocidad que a 60. Cambiar a `MathUtils.damp`. | S |
-| 2.2 | **Aceleración y frenado** | El avatar pasa de 0 a velocidad máxima en un frame. Agregar inercia corta y mezclar reposo, caminata y carrera según la velocidad real. | M |
-| 2.3 | **Colisiones** | Hoy se atraviesan la fuente, la casa y los árboles. Bastan círculos invisibles con deslizamiento, sin motor de física. | M |
-| 2.4 | **Mejor encuadre inicial** | Al entrar, la casa tapa la parte baja de la pantalla y las demás estaciones quedan cortadas o fuera de cuadro. Reubicar el punto de partida para ver fuente, avatar y al menos tres destinos. | M |
-| 2.5 | **Viaje real entre secciones** | Elegir una sección mueve solo la cámara: al cerrar, vuelve volando a donde quedó el avatar. Que el avatar viaje también. | M |
-| 2.6 | **Un plano propio por estación** | Hoy las cinco usan el mismo ángulo. Definir posición y punto de mira para cada una. | M |
-| 2.7 | **Clic o toque para caminar** | Es lo que espera quien no juega videojuegos, y en móvil puede reemplazar al joystick. | M |
-| 2.8 | **Entrada escalonada en los paneles** | Título, texto y tarjetas en secuencia corta, con una sola curva de animación en toda la interfaz. | S |
+Completada el 22 de diciembre de 2026.
+
+| # | Mejora | Cómo quedó |
+| --- | --- | --- |
+| 2.1 | Suavizado independiente de los fps | Giros, rebotes, pasto, mascotas y cielo usan `damp.js`: se mueven igual a 60 y a 120 Hz. |
+| 2.2 | Aceleración y frenado | El avatar tiene inercia corta y mezcla reposo, caminata y carrera según su velocidad real, con los pasos sincronizados. |
+| 2.3 | Colisiones | Fuente, monumentos, árboles, rocas y faroles son sólidos (`obstacles.js`). El avatar se desliza por el borde y las mascotas los rodean. |
+| 2.4 | Encuadre inicial | Las estaciones se reordenaron alrededor de la plaza: en escritorio se ven las cinco al entrar. En celular vertical solo caben la fuente y Experiencia; el resto se alcanza con el minimapa. |
+| 2.5 | Viaje entre secciones | Al abrir una sección lejana, el avatar aparece junto a ella y sigue ahí al cerrar. |
+| 2.6 | Plano por estación | Cada una tiene su propio ángulo (`SHOTS` en `Player.jsx`). |
+| 2.7 | Clic o toque para caminar | Rodea los obstáculos y corre si el destino está lejos. En móvil convive con el joystick. |
+| 2.8 | Paneles | Título, texto y tarjetas entran en secuencia. Toda la interfaz usa una sola curva. |
+
+**Además:** se corrigió un destello blanco intermitente de pantalla completa. Lo causaban las motas de luz (`Motes.jsx`), que dividían por cero en su centro. Las etiquetas de las estaciones ya no se cortan en los bordes ni tapan la barra superior.
 
 ---
 
@@ -142,9 +146,10 @@ El objetivo: que un reclutador encuentre tu trabajo en 10 segundos y que quien q
 
 1. ~~Fase 0 completa.~~ Lista.
 2. ~~Fase 1.~~ Lista; falta medir fps en equipos reales.
-3. **2.1, 2.2 y 2.4, más 3.2:** el cambio más notorio en fluidez y aspecto.
-4. **4.1 a 4.5 y 4.7:** navegación.
-5. **4.6 y 5.3:** fichas de proyecto, lo que más pesa para que te contacten.
-6. **3.1, 3.6 y 3.7:** rediseño artístico, ya sobre una base liviana.
+3. ~~Fase 2.~~ Lista.
+4. **3.2 y 3.3:** luz y color, el cambio más notorio en aspecto.
+5. **4.1 a 4.5 y 4.7:** navegación.
+6. **4.6 y 5.3:** fichas de proyecto, lo que más pesa para que te contacten.
+7. **3.1, 3.6 y 3.7:** rediseño artístico, ya sobre una base liviana.
 
 **Lo que dejaría fuera por ahora:** motor de física, minijuegos, más mascotas o más efectos. Suman peso y no ayudan a que alguien entienda tu trabajo.
