@@ -195,6 +195,29 @@ button {
   align-items: center;
   gap: 10px;
 }
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.audio-btn {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(251, 248, 242, 0.82);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  box-shadow: 0 10px 26px -16px rgba(20, 30, 46, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.audio-btn:hover {
+  border-color: var(--accent);
+}
 .ach-hud {
   position: relative;
 }
@@ -1281,11 +1304,10 @@ textarea.form-field {
 /* =========================================================================
    CONTROLES TÁCTILES
    ========================================================================= */
-.touch-only {
+/* Con :not() para ganarle en especificidad al display propio de cada control
+   (.touch-act usa flex y antes se colaba en escritorio). */
+body:not(.has-touch) .touch-only {
   display: none;
-}
-body.has-touch .touch-only {
-  display: block;
 }
 body.has-touch .desk-only {
   display: none;
@@ -1378,6 +1400,49 @@ body.has-touch .desk-only {
     display: none;
   }
   .brand .who span {
+    display: none;
+  }
+}
+
+/* Barra superior compacta en teléfonos: marca, trofeo, sonido y menú en una fila */
+@media (max-width: 480px) {
+  .topbar {
+    padding: 14px 12px;
+    gap: 8px;
+  }
+  .topbar-left,
+  .topbar-right {
+    gap: 8px;
+  }
+  .brand {
+    gap: 8px;
+    padding: 5px 10px 5px 6px;
+  }
+  .brand .logo {
+    width: 30px;
+    height: 30px;
+  }
+  .brand .who b {
+    font-size: 13px;
+  }
+  .ach-btn {
+    gap: 6px;
+    height: 40px;
+    padding: 0 10px;
+  }
+  .menu-btn {
+    height: 40px;
+    gap: 6px;
+    padding: 0 11px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .minimap {
+    right: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .ach-btn-count {
     display: none;
   }
 }

@@ -4,6 +4,7 @@ import { useStore } from '../store'
 import { STATIONS } from '../data/stations'
 import { Minimap } from './Minimap'
 import { Achievements } from './Achievements'
+import { AudioToggle } from './AudioToggle'
 
 export function Hud({ onOpenMenu }) {
   const nearby = useStore((s) => s.nearby)
@@ -27,9 +28,12 @@ export function Hud({ onOpenMenu }) {
           </div>
           <Achievements />
         </div>
-        <button className="menu-btn" onClick={onOpenMenu}>
-          ☰ Secciones
-        </button>
+        <div className="topbar-right">
+          <AudioToggle />
+          <button className="menu-btn" onClick={onOpenMenu}>
+            ☰ Secciones
+          </button>
+        </div>
       </div>
 
       {/* Pista de controles (escritorio) */}

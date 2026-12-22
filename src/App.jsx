@@ -7,7 +7,6 @@ import { Joystick } from './ui/Joystick'
 import { SectionMenu } from './ui/SectionMenu'
 import { StationPanel } from './ui/StationPanel'
 import { Loader } from './ui/Loader'
-import { AudioToggle } from './ui/AudioToggle'
 import { Notification } from './ui/Notification'
 import { Achievement } from './ui/Achievement'
 import { useKeyboard } from './controls/useKeyboard'
@@ -74,7 +73,6 @@ export default function App() {
       <SectionMenu openMenu={menu} setOpenMenu={setMenu} onPick={openStation} />
       <StationPanel />
       <Loader />
-      <AudioToggle />
     </>
   )
 }
