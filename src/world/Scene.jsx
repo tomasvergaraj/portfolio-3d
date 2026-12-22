@@ -2,7 +2,8 @@ import React, { Suspense, useRef, useEffect } from 'react'
 import { useThree, useFrame } from '@react-three/fiber'
 import { Environment } from '@react-three/drei'
 import { Island } from './Island'
-import { Walkway } from './Walkway'
+import { Paving } from './Paving'
+import { Horizon } from './Horizon'
 import { Instance } from './props'
 import { ModelBoundary } from './ModelBoundary'
 import { Sky } from './Sky'
@@ -31,6 +32,7 @@ import { STATIONS, stationPosition } from '../data/stations'
 
 export function Scene({ reducedMotion = false }) {
   const keyLight = useRef()
+  const hemi = useRef()
   // En dev exponemos el renderer para medir draw calls/triángulos (perf).
   const { gl } = useThree()
   useEffect(() => {
@@ -61,8 +63,7 @@ export function Scene({ reducedMotion = false }) {
       {/* Iluminación analítica con dirección y temperatura: funciona aunque el
           HDRI no cargue. Key cálida (sol) + relleno frío opuesto que modela las
           formas low-poly; ambiente bajo para conservar contraste. */}
-      <hemisphereLight args={['#f4ead6', '#a4bf86', 0.44]} />
-      <ambientLight intensity={0.16} color="#ffe7cb" />
+      <hemisphereLight ref={hemi} args={['#dbeaf3', '#a4bf86', 0.72]} />
       <directionalLight
         ref={keyLight}
         position={[16, 13, 7]}
@@ -79,7 +80,7 @@ export function Scene({ reducedMotion = false }) {
         shadow-camera-bottom={-34}
       />
       {/* Relleno frío desde el lado opuesto: separa las siluetas del fondo */}
-      <directionalLight position={[-12, 9, -10]} intensity={0.38} color="#bcd7ff" />
+      <directionalLight position={[-12, 9, -10]} intensity={0.3} color="#dbe4f2" />
 
       {/* Iluminación basada en imagen para reflejos suaves. El HDRI se sirve desde
           public/ (no de un CDN) y va dentro del boundary: si no carga, la escena
@@ -95,12 +96,8 @@ export function Scene({ reducedMotion = false }) {
 
       <Island />
 
-      {/* Camino de roca enlosado sobre la base de los caminos */}
-      <ModelBoundary fallback={null}>
-        <Suspense fallback={null}>
-          <Walkway />
-        </Suspense>
-      </ModelBoundary>
+      <Paving />
+      <Horizon />
 
       {/* Fuente en el centro de la plaza, con su chorro de agua */}
       <ModelBoundary fallback={null}>
@@ -110,15 +107,15 @@ export function Scene({ reducedMotion = false }) {
       </ModelBoundary>
       <FountainSpray position={[0, 0, 0]} reducedMotion={reducedMotion} />
 
-      {/* Sin charco de sombra de contacto global: dejaba una "marca" oscura que
-          seguía al avatar y al perro por el suelo. El asentado lo dan ahora las
-          sombras direccionales reales (la isla y los caminos las reciben). */}
+      {/* La sombra de contacto de lo que está quieto va pintada en el suelo
+          (groundMask). Las figuras que se mueven usan solo la sombra direccional: un
+          charco que las siguiera se veía como una mancha. */}
 
       <Water animate={!reducedMotion} />
       <Scenery />
 
       {STATIONS.map((st) => (
-        <StationMarker key={st.id} station={st} position={stationPosition(st.angle)} />
+        <StationMarker key={st.id} station={st} position={stationPosition(st.angle)} reducedMotion={reducedMotion} />
       ))}
 
       <Player reducedMotion={reducedMotion} />
@@ -152,7 +149,7 @@ export function Scene({ reducedMotion = false }) {
 
       {/* Hojas que caen y ciclo de luz suave (día/noche) */}
       <Leaves reducedMotion={reducedMotion} />
-      {!reducedMotion && <DayNight lightRef={keyLight} />}
+      <DayNight keyRef={keyLight} hemiRef={hemi} reducedMotion={reducedMotion} />
 
       {/* Faroles de la plaza: encienden con el atardecer (cohesión con el ciclo
           día/noche, las luciérnagas y la hora dorada). Los postes son escenografía

@@ -1,8 +1,9 @@
 import React, { useRef, useMemo, useLayoutEffect } from 'react'
-import { useFrame, useThree } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { worldState } from './worldState'
-import { ease } from './damp'
+import { TIME_SCALE, lightAt, startTime, sunAltitude } from './daylight'
+import { updateWindows } from './Monuments'
 import { sampleWind } from './wind'
 
 // ── Hojas que caen ────────────────────────────────────────────────────────
@@ -95,29 +96,36 @@ export function Leaves({ reducedMotion = false }) {
   )
 }
 
-// ── Día/noche sutil ───────────────────────────────────────────────────────
-// Respira la luz principal (intensidad + calidez) y el cielo/niebla en un ciclo
-// largo y suave; no llega a "noche" para no romper la dirección de arte.
-const DAY_BG = new THREE.Color('#dbeaf3')
-const DUSK_BG = new THREE.Color('#f1d6b2') // atardecer más cálido (durazno)
-const WARM = new THREE.Color('#fff1d4') // sol de día
-const COOL = new THREE.Color('#ffd49c') // sol dorado de atardecer
-const PERIOD = 48 // segundos por ciclo
+// ── Hora del día ──────────────────────────────────────────────────────────
+// Parte con la luz que hay AHORA en Quillota (altura real del sol) y avanza de forma
+// acelerada. Con movimiento reducido queda fija.
+const WHITE = new THREE.Color('#fff6ea')
 
-export function DayNight({ lightRef }) {
-  const { scene } = useThree()
-  useFrame((state, dt) => {
-    const k = 0.5 + 0.5 * Math.sin((state.clock.elapsedTime / PERIOD) * Math.PI * 2)
-    worldState.dusk = k // 0 día → 1 atardecer (lo leen las luciérnagas)
-    if (lightRef?.current) {
-      lightRef.current.intensity = 1.5 + k * 0.55
-      lightRef.current.color.copy(WARM).lerp(COOL, k)
-    }
-    const tint = k * 0.62 // deja que el atardecer tiña más el cielo/niebla
-    _c.copy(DAY_BG).lerp(DUSK_BG, tint)
-    const blend = ease(3, Math.min(dt, 0.05))
-    if (scene.background?.isColor) scene.background.lerp(_c, blend)
-    if (scene.fog) scene.fog.color.lerp(_c, blend)
+export function DayNight({ keyRef, hemiRef, reducedMotion }) {
+  const start = useMemo(() => startTime(), [])
+  const applied = useRef(-1)
+  useFrame(({ scene, clock }) => {
+    // Cuatro actualizaciones por segundo bastan para un cambio tan lento.
+    const tick = Math.floor(clock.elapsedTime * 4)
+    if (tick === applied.current) return
+    applied.current = tick
+    const ms = start + (reducedMotion ? 0 : clock.elapsedTime * 1000 * TIME_SCALE)
+    const l = lightAt(sunAltitude(ms))
+    worldState.dusk = l.dusk
+    worldState.night = worldState.nightUniform.value = l.night
+    worldState.top.copy(l.top)
+    worldState.horizon.copy(l.horizon)
+    worldState.light.copy(l.light)
+    worldState.sun.copy(l.key).multiplyScalar(1 - l.night * 0.55)
+    keyRef.current.intensity = l.keyI
+    keyRef.current.color.copy(l.key)
+    hemiRef.current.intensity = l.hemi
+    // Cielo hacia blanco de día: el celeste puro enfría demasiado las sombras.
+    hemiRef.current.color.copy(l.horizon).lerp(WHITE, 0.45 * (1 - l.night))
+    scene.environmentIntensity = l.env
+    scene.fog?.color.copy(l.horizon)
+    if (scene.background?.isColor) scene.background.copy(l.horizon)
+    updateWindows()
   })
   return null
 }
@@ -284,7 +292,8 @@ export function Birds() {
     let active = f.t <= f.dur
     if (!active) {
       f.next -= dt
-      if (f.next <= 0) {
+      // De noche no salen a volar.
+      if (f.next <= 0 && worldState.night < 0.4) {
         const ang = Math.random() * Math.PI * 2
         const span = 90
         f.ax = Math.cos(ang) * -span / 2

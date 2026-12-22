@@ -8,19 +8,22 @@ import { STATIONS, stationPosition } from '../data/stations'
 // de la estación.
 const FOOTPRINT = {
   sobre: [[0, -0.9, 1.75]],
-  proyectos: [[-0.8, -0.3, 1.95]],
-  stack: [[0, 0, 1.1]],
-  experiencia: [[0, 0.1, 1.35]],
+  proyectos: [[0, 0, 1.85]],
+  stack: [[0, 0, 1.75]],
+  experiencia: [[0, 0, 1.4]],
   contacto: [[0, 0.1, 0.4]],
 }
 
 const groups = new Map()
 let all = []
+let version = 0
 
-// Registra (o reemplaza) un grupo de obstáculos [{ x, z, r }].
+// Registra (o reemplaza) un grupo de obstáculos [{ x, z, r }]. Para el suelo, además:
+// `canopy` (radio de la sombra difusa de una copa) y `glow` (radio de luz de un farol).
 export function setObstacles(key, list) {
   groups.set(key, list)
   all = [...groups.values()].flat()
+  version++
 }
 
 setObstacles('base', [
@@ -30,6 +33,9 @@ setObstacles('base', [
     return (FOOTPRINT[s.id] || [[0, 0, 1.2]]).map(([x, z, r]) => ({ x: sx + x, z: sz + z, r }))
   }),
 ])
+
+export const obstacles = () => all
+export const obstaclesVersion = () => version
 
 // Saca `pos` (con x, z) de cualquier obstáculo, por el camino más corto. Al empujar
 // solo hacia afuera, el movimiento restante se convierte en deslizamiento.

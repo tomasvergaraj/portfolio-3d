@@ -7,7 +7,6 @@ import { ModelBoundary } from './ModelBoundary'
 import { AVATAR_MODEL_URL, AVATAR_WALK_URL, AVATAR_RUN_URL, AVATAR_JUMP_URL } from './AvatarModel'
 import { STATION_MODEL_URLS } from './StationModel'
 import { TREE_URLS, ROCK_URL } from './Scenery'
-import { WALK_URL } from './Walkway'
 import { GRASS_URL } from './Grass'
 
 // HDRI "park" (Poly Haven, CC0) a 512×256, desde el paquete @pmndrs/assets.
@@ -24,7 +23,6 @@ const ESSENTIALS = [
   AVATAR_JUMP_URL,
   ...STATION_MODEL_URLS,
   FOUNTAIN_URL,
-  WALK_URL,
   ...TREE_URLS,
   ROCK_URL,
   GRASS_URL,

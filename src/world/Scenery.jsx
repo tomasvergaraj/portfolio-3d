@@ -12,10 +12,14 @@ import { Flowers, FLOWER_COLOR_COUNT } from './Flowers'
 import { WildFlowers } from './WildFlowers'
 import { sampleHeight } from './terrain'
 import { setObstacles } from './obstacles'
+import { paltoSource } from './Palto'
+import { SEA_ROCKS } from './seaRocks'
+import { P } from './palette'
 
-export const TREE_URLS = ['/Tree.glb', '/Tree2.glb']
+export const TREE_URLS = ['/Tree.glb']
 export const ROCK_URL = '/Resource_Rock_1.fbx'
 const TREE_H = 3.6
+const PALTO_H = 3.1
 const ROCK_H = 0.9
 
 // PRNG determinista para que la escena se vea igual en cada carga.
@@ -29,21 +33,21 @@ function mulberry32(seed) {
   }
 }
 
-// Árbol de primitivas: fallback si los glb no cargan.
+// Árbol de primitivas: fallback si el glb no carga.
 function ProceduralTree({ position, scale = 1 }) {
   return (
     <group position={position} scale={scale}>
       <mesh castShadow position={[0, 0.9, 0]}>
         <cylinderGeometry args={[0.16, 0.22, 1.8, 6]} />
-        <meshStandardMaterial color="#7c5a3a" roughness={1} flatShading />
+        <meshStandardMaterial color={P.trunk} roughness={1} flatShading />
       </mesh>
       <mesh castShadow position={[0, 2.4, 0]}>
         <coneGeometry args={[1.1, 2.4, 7]} />
-        <meshStandardMaterial color="#6f9f54" roughness={1} flatShading />
+        <meshStandardMaterial color={P.leaf} roughness={1} flatShading />
       </mesh>
       <mesh castShadow position={[0, 3.5, 0]}>
         <coneGeometry args={[0.8, 1.7, 7]} />
-        <meshStandardMaterial color="#7cae5e" roughness={1} flatShading />
+        <meshStandardMaterial color={P.leaf} roughness={1} flatShading />
       </mesh>
     </group>
   )
@@ -54,7 +58,7 @@ function ProceduralRock({ position, scale = 1 }) {
   return (
     <mesh castShadow position={position} scale={scale} rotation={[0.3, 0.8, 0.1]}>
       <dodecahedronGeometry args={[0.6, 0]} />
-      <meshStandardMaterial color="#9aa0a6" roughness={1} flatShading />
+      <meshStandardMaterial color={P.stone} roughness={1} flatShading />
     </mesh>
   )
 }
@@ -103,7 +107,7 @@ const SPAWN = [0, 6]
 const SPAWN_CLEAR = 6
 
 export function Scenery() {
-  const { trees, treesByUrl, rocks, grass, flowers } = useMemo(() => {
+  const { trees, rocks, grass, flowers } = useMemo(() => {
     const rnd = mulberry32(20240617)
     const stationAngles = STATIONS.map((s) => s.angle)
     const trees = []
@@ -160,7 +164,7 @@ export function Scenery() {
           position: [x, sampleHeight(x, z), z],
           scale: 0.8 + rnd() * 0.5,
           rot: rnd() * Math.PI * 2,
-          url: TREE_URLS[rnd() < 0.5 ? 0 : 1],
+          palto: rnd() >= 0.5,
         })
         placed = true
       }
@@ -228,22 +232,32 @@ export function Scenery() {
       })
     }
 
-    const treesByUrl = Object.fromEntries(
-      TREE_URLS.map((url) => [url, trees.filter((t) => t.url === url)])
-    )
-    return { trees, treesByUrl, rocks, grass, flowers }
+    return { trees, rocks, grass, flowers }
   }, [])
 
   // Troncos y rocas son sólidos.
   useLayoutEffect(() => {
-    const solid = (list, r) =>
-      list.map((it) => ({ x: it.position[0], z: it.position[2], r: r * it.scale }))
-    setObstacles('scenery', [...solid(trees, 0.4), ...solid(rocks, 0.55)])
+    const solid = (list, r, canopy) =>
+      list.map((it) => ({
+        x: it.position[0],
+        z: it.position[2],
+        r: r * it.scale,
+        canopy: canopy && canopy * it.scale,
+      }))
+    setObstacles('scenery', [...solid(trees, 0.4, 2.4), ...solid(rocks, 0.55)])
   }, [trees, rocks])
+
+  const palto = useMemo(paltoSource, [])
+  const leafy = useMemo(() => trees.filter((t) => !t.palto), [trees])
+  const paltos = useMemo(() => trees.filter((t) => t.palto), [trees])
+  const seaRocks = useMemo(
+    () => SEA_ROCKS.map(([x, z, r], i) => ({ position: [x, -1.3, z], scale: r * 2, rot: i * 1.9 })),
+    []
+  )
 
   const proceduralTrees = (
     <>
-      {trees.map((t, i) => (
+      {leafy.map((t, i) => (
         <ProceduralTree key={`t${i}`} position={t.position} scale={t.scale} />
       ))}
     </>
@@ -258,12 +272,11 @@ export function Scenery() {
 
   return (
     <group>
-      {/* Árboles (dos variantes) */}
+      {/* Paltos y árboles de hoja clara */}
+      <Instance source={palto} items={paltos} targetH={PALTO_H} sway={0.035} />
       <ModelBoundary fallback={proceduralTrees}>
         <Suspense fallback={proceduralTrees}>
-          {TREE_URLS.map((url) => (
-            <Instance key={url} url={url} items={treesByUrl[url]} targetH={TREE_H} sway={0.05} />
-          ))}
+          <Instance url={TREE_URLS[0]} items={leafy} targetH={TREE_H} sway={0.05} />
         </Suspense>
       </ModelBoundary>
 
@@ -271,6 +284,7 @@ export function Scenery() {
       <ModelBoundary fallback={proceduralRocks}>
         <Suspense fallback={proceduralRocks}>
           <Instance url={ROCK_URL} items={rocks} targetH={ROCK_H} />
+          <Instance url={ROCK_URL} items={seaRocks} targetH={ROCK_H} />
         </Suspense>
       </ModelBoundary>
 
@@ -298,5 +312,4 @@ export function Scenery() {
 }
 
 preloadModel(TREE_URLS[0])
-preloadModel(TREE_URLS[1])
 preloadModel(ROCK_URL)

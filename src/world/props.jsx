@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import { sampleWind } from './wind'
 import { revealFactor } from './reveal'
 import { mergedParts } from './mergeStatic'
+import { P, restyle } from './palette'
 
 // ─────────────────────────────────────────────────────────────────────────
 // Cargador genérico de props 3D (GLB, FBX u OBJ) con auto-ajuste: como los
@@ -24,11 +25,11 @@ const isObj = (url) => /\.obj$/i.test(url)
 // Paleta low-poly para OBJ sin texturas (mapeada por nombre de material). Por
 // defecto piedra clara; los nombres conocidos del modelo de fuente se afinan.
 const OBJ_PALETTE = {
-  '02___default': '#c9c4ba', // piedra principal
-  '03___default': '#ada596', // detalles / molduras
-  '_crayfishdiffuse': '#6aa6c8', // agua
+  '02___default': P.stone, // piedra principal
+  '03___default': P.cream, // detalles / molduras
+  '_crayfishdiffuse': P.water, // agua
 }
-const OBJ_STONE = '#c9c4ba'
+const OBJ_STONE = P.stone
 
 function objMaterialFor(name) {
   const key = (name || '').toLowerCase()
@@ -49,6 +50,7 @@ function Placed({ source, position, targetH, scaleMul = 1, rot = 0, groundY = GR
     for (const { geometry, material } of mergedParts(source)) {
       const mesh = new THREE.Mesh(geometry, material)
       mesh.castShadow = true
+      mesh.receiveShadow = true
       g.add(mesh)
     }
     return g
@@ -156,6 +158,7 @@ function PlacedMany({ source, items, targetH, sway = 0 }) {
       ref={(el) => (meshes.current[i] = el)}
       args={[geometry, material, items.length]}
       castShadow
+      receiveShadow
       frustumCulled={false}
     />
   ))
@@ -166,11 +169,11 @@ const place = (source, props) =>
 
 function GlbInstance(props) {
   const { scene } = useGLTF(props.url)
-  return place(scene, props)
+  return place(restyle(scene, props.url), props)
 }
 function FbxInstance(props) {
   const obj = useFBX(props.url)
-  return place(obj, props)
+  return place(restyle(obj, props.url), props)
 }
 function ObjInstance(props) {
   const raw = useLoader(OBJLoader, props.url)
@@ -198,8 +201,9 @@ function ObjInstance(props) {
 }
 
 // Instancia un modelo por URL, eligiendo el loader según la extensión. Con `items`
-// dibuja muchas copias de una vez.
-export function Instance({ url, ...rest }) {
+// dibuja muchas copias de una vez. `source` permite pasar un modelo ya construido.
+export function Instance({ url, source, ...rest }) {
+  if (source) return place(source, rest)
   if (isObj(url)) return <ObjInstance url={url} {...rest} />
   if (isFbx(url)) return <FbxInstance url={url} {...rest} />
   return <GlbInstance url={url} {...rest} />

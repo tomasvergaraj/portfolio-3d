@@ -3,6 +3,8 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { sampleWind } from './wind'
 import { SHORE_R, WATER_Y } from './terrain'
+import { worldState } from './worldState'
+import { SEA_ROCKS } from './seaRocks'
 
 // Agua con shader propio (clásico, como Sky.jsx). Las olas se calculan en la GPU
 // con varios trenes Gerstner (crestas afiladas, valles redondeados) abanicados
@@ -29,7 +31,10 @@ export function Water({ animate = true }) {
         uWindDir: { value: new THREE.Vector2(1, 0) },
         uStrength: { value: 0.5 },
         uSun: { value: SUN.clone() },
-        uSunCol: { value: new THREE.Color('#ffdca0') }, // destello cálido del sol
+        uSunCol: { value: worldState.sun }, // destello del sol (o la luna)
+        uLight: { value: worldState.light },
+        uHorizon: { value: worldState.horizon },
+        uRocks: { value: SEA_ROCKS.map((r) => new THREE.Vector3(...r)) },
         uShoreR: { value: SHORE_R },
         uShallow: { value: new THREE.Color('#6fd0c8') },
         uDeep: { value: new THREE.Color('#1f5f86') },
@@ -85,6 +90,9 @@ export function Water({ animate = true }) {
         uniform vec3 uShallow;
         uniform vec3 uDeep;
         uniform vec3 uFoam;
+        uniform vec3 uLight;
+        uniform vec3 uHorizon;
+        uniform vec3 uRocks[${SEA_ROCKS.length}];
         varying vec3 vWorldPos;
         varying float vCrest;
 
@@ -120,10 +128,22 @@ export function Water({ animate = true }) {
           float shoreLine = uShoreR + sin(uTime * 0.8) * 0.7;
           float band = 1.0 - smoothstep(0.0, 2.6, abs(r - shoreLine));
           float wash = 0.5 + 0.5 * sin(uTime * 1.6 - r * 0.6);
-          float foam = clamp(crest * 0.38 + band * wash * 0.95, 0.0, 1.0);
-          col = mix(col, uFoam, foam * 0.85);
+          // Anillo de espuma alrededor de cada roquerío, que respira con la ola.
+          float rocks = 0.0;
+          for (int i = 0; i < ${SEA_ROCKS.length}; i++) {
+            float d = length(vWorldPos.xz - uRocks[i].xy) - uRocks[i].z;
+            float pulse = 0.5 + 0.5 * sin(uTime * 1.3 + float(i) * 1.7);
+            rocks = max(rocks, (1.0 - smoothstep(0.1, 0.75 + pulse * 0.5, d)) * (0.55 + 0.45 * pulse));
+          }
+          float foam = clamp(crest * 0.3 + band * wash * 0.95 + rocks, 0.0, 1.0);
+          col = mix(col, uFoam, foam * 0.85) * uLight;
 
-          gl_FragColor = vec4(col, 0.95);
+          // Se funde con el cielo a lo lejos: no hay borde de mar.
+          col = mix(col, uHorizon, smoothstep(62.0, 116.0, r));
+
+          // Transparente en la orilla: se ve la arena bajar bajo el agua.
+          float alpha = mix(0.3, 0.97, smoothstep(uShoreR - 0.5, uShoreR + 6.5, r));
+          gl_FragColor = vec4(col, max(alpha, foam * 0.9));
         }
       `,
     })

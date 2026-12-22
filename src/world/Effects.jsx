@@ -12,13 +12,13 @@ import {
   BrightnessContrast,
   HueSaturation,
   SMAA,
+  ToneMapping,
 } from '@react-three/postprocessing'
+import { ToneMappingMode } from 'postprocessing'
 
-// Postproceso: SMAA suaviza bordes (el Canvas va sin antialias), el bloom prende
-// sobre lo muy brillante (faros, luciérnagas), un gradeo de color con algo más de
-// cuerpo (contraste + saturación) da viveza cinematográfica, y la viñeta cierra
-// los bordes. Color grade afinado para acercarse al contraste rico del folio sin
-// quemar ni saturar de más.
+// Postproceso: SMAA suaviza bordes (el Canvas va sin antialias), el bloom prende sobre
+// lo que emite luz, el tone mapping cuida las luces altas y un gradeo leve con viñeta
+// suave cierra la imagen.
 // Con un panel o menú a pantalla completa, el mundo queda detrás de un desenfoque:
 // se dibuja lo justo para que la cámara llegue a la estación y después se conserva
 // el último cuadro. Así el panel se desplaza sin competir con la escena.
@@ -63,10 +63,15 @@ export function Effects() {
           al personaje. */}
       {dof && <DepthOfField target={focus.current} worldFocusRange={34} bokehScale={1.0} />}
       {smaa && <SMAA />}
-      <Bloom intensity={0.92} luminanceThreshold={0.68} luminanceSmoothing={0.26} mipmapBlur radius={0.75} />
-      <BrightnessContrast brightness={0.012} contrast={0.135} />
-      <HueSaturation saturation={0.16} hue={0} />
-      <Vignette offset={0.26} darkness={0.74} eskil={false} />
+      {/* Umbral sobre 1: solo brilla lo que emite luz, no una pared blanca al sol. */}
+      <Bloom intensity={0.7} luminanceThreshold={1} luminanceSmoothing={0.25} mipmapBlur radius={0.7} />
+      {/* El compositor desactiva el tone mapping del renderer: sin este efecto, todo lo
+          que pasa de 1 se corta de golpe. NEUTRAL comprime solo las luces altas y
+          respeta los colores de la paleta (AgX y ACES los lavan o los viran). */}
+      <ToneMapping mode={ToneMappingMode.NEUTRAL} />
+      <BrightnessContrast brightness={0} contrast={0.06} />
+      <HueSaturation saturation={0.04} hue={0} />
+      <Vignette offset={0.3} darkness={0.42} eskil={false} />
     </EffectComposer>
   )
 }

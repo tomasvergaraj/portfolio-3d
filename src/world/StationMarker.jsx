@@ -1,15 +1,21 @@
 import React, { useRef, useState, Suspense } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Html, Float } from '@react-three/drei'
+import { Html } from '@react-three/drei'
 import * as THREE from 'three'
 import { useStore } from '../store'
-import { StationModel, hasStationModel } from './StationModel'
+import { StationModel } from './StationModel'
+import { MONUMENTS, Reveal, Windows } from './Monuments'
 import { ModelBoundary } from './ModelBoundary'
 import { StationIcon } from './StationIcon'
 import { ease } from './damp'
 
-// Altura del faro sobre el suelo de la estación (para medir distancia a cámara).
-const BEACON_Y = 4.4
+// Altura del faro de cada estación: justo sobre su monumento.
+const BEACON_Y = { sobre: 4.3, proyectos: 5.0, stack: 5.6, experiencia: 6.7, contacto: 4.1 }
+// Ventanas de la casa, sobre la fachada del modelo.
+const HOUSE_WINDOWS = [
+  [0.16, 0.62, 0.43, 0.3, 0.36],
+  [-0.28, 1.5, 0.43, 0.28, 0.3],
+]
 const _beaconPos = new THREE.Vector3()
 
 // Posición en pantalla de la etiqueta. Si la estación está a la vista pero su
@@ -33,7 +39,7 @@ function labelPosition(el, camera, size) {
   return [x, y]
 }
 
-// ---- Monumentos por tipo -------------------------------------------------
+// ---- Respaldo de los modelos descargados (si no cargan) --------------------
 
 function Monument({ kind, color }) {
   switch (kind) {
@@ -48,56 +54,6 @@ function Monument({ kind, color }) {
             <coneGeometry args={[1.7, 1.2, 4]} />
             <meshStandardMaterial color={color} roughness={0.9} flatShading />
           </mesh>
-        </group>
-      )
-    case 'totems':
-      return (
-        <group>
-          {[
-            [-1, 0.7, 0, 1.4],
-            [0, 1, 0.2, 2],
-            [1, 0.8, -0.1, 1.6],
-          ].map(([x, h, z, s], i) => (
-            <mesh key={i} castShadow position={[x, h, z]}>
-              <boxGeometry args={[0.7, s, 0.7]} />
-              <meshStandardMaterial color={i === 1 ? color : '#e9e2d4'} roughness={0.9} flatShading />
-            </mesh>
-          ))}
-        </group>
-      )
-    case 'shards':
-      return (
-        <Float speed={2} rotationIntensity={0.8} floatIntensity={0.8}>
-          <group position={[0, 1.6, 0]}>
-            <mesh castShadow>
-              <tetrahedronGeometry args={[1, 0]} />
-              <meshStandardMaterial color={color} roughness={0.5} metalness={0.2} flatShading />
-            </mesh>
-            <mesh castShadow position={[0.9, -0.4, 0.3]} scale={0.6}>
-              <tetrahedronGeometry args={[1, 0]} />
-              <meshStandardMaterial color="#e9e2d4" roughness={0.6} flatShading />
-            </mesh>
-            <mesh castShadow position={[-0.8, -0.5, -0.2]} scale={0.5}>
-              <octahedronGeometry args={[1, 0]} />
-              <meshStandardMaterial color="#ffffff" roughness={0.6} flatShading />
-            </mesh>
-          </group>
-        </Float>
-      )
-    case 'tower':
-      return (
-        <group>
-          {[
-            [0, 0.6, 2.2],
-            [0, 1.5, 1.7],
-            [0, 2.3, 1.2],
-            [0, 3, 0.8],
-          ].map(([x, y, w], i) => (
-            <mesh key={i} castShadow position={[x, y, 0]}>
-              <boxGeometry args={[w, 0.85, w]} />
-              <meshStandardMaterial color={i % 2 ? color : '#e9e2d4'} roughness={0.9} flatShading />
-            </mesh>
-          ))}
         </group>
       )
     case 'lighthouse':
@@ -119,10 +75,11 @@ function Monument({ kind, color }) {
 
 // ---- Marcador completo ---------------------------------------------------
 
-export function StationMarker({ station, position }) {
+export function StationMarker({ station, position, reducedMotion }) {
+  const beaconY = BEACON_Y[station.id]
+  const Own = MONUMENTS[station.id]
   const beaconRef = useRef()
   const lightRef = useRef()
-  const beamRef = useRef()
   const monRef = useRef()
   const [hovered, setHovered] = useState(false)
   const nearby = useStore((s) => s.nearby === station.id)
@@ -130,7 +87,6 @@ export function StationMarker({ station, position }) {
   // Con un panel o cualquier menú abierto ocultamos las etiquetas 2D: si no, se
   // cuelan por encima del overlay (las dibuja <Html> en el DOM, fuera del lienzo).
   const overlayOpen = useStore((s) => s.active !== null || s.menusOpen > 0)
-  const hasModel = hasStationModel(station.id)
 
   useFrame((state, dt) => {
     const t = state.clock.elapsedTime
@@ -139,19 +95,17 @@ export function StationMarker({ station, position }) {
     // Atenuación por cercanía a cámara: el faro que queda en primer plano no debe
     // reventar de bloom y robar el foco; los lejanos siguen brillando para guiar.
     // nearK ≈ 0.4 pegado a la cámara → 1.0 a media isla de distancia.
-    _beaconPos.set(position[0], BEACON_Y, position[2])
+    _beaconPos.set(position[0], beaconY, position[2])
     const camDist = state.camera.position.distanceTo(_beaconPos)
     const nearK = 0.4 + 0.6 * THREE.MathUtils.smoothstep(camDist, 12, 27)
     if (beaconRef.current) {
       beaconRef.current.material.emissiveIntensity = (1.25 + pulse * 1.25 + (focus ? 1.5 : 0)) * nearK
       const s = 1 + pulse * 0.12 + (focus ? 0.18 : 0)
-      beaconRef.current.scale.setScalar(s)
+      beaconRef.current.scale.set(s, s * 1.35, s)
+      if (!reducedMotion) beaconRef.current.rotation.y = t * 0.8
     }
     if (lightRef.current) {
       lightRef.current.intensity = (1.7 + pulse * 1.7 + (focus ? 1.9 : 0)) * nearK
-    }
-    if (beamRef.current) {
-      beamRef.current.material.opacity = (0.14 + (focus ? 0.12 : 0)) * (0.55 + 0.45 * nearK)
     }
     // Monumento: rebote/escala al enfocar (hover o cercanía).
     if (monRef.current) {
@@ -180,23 +134,27 @@ export function StationMarker({ station, position }) {
         document.body.style.cursor = 'auto'
       }}
     >
-      {/* Monumento: modelo 3D real (public/<id>.glb) si existe; si no, las
-          primitivas. El modelo se auto-ajusta a tamaño/suelo. Rebota al enfocar. */}
+      {/* Monumento propio (Monuments.jsx) o modelo descargado. Rebota al enfocar. */}
       <group ref={monRef}>
-        {hasModel ? (
+        {Own ? (
+          <Own reducedMotion={reducedMotion} />
+        ) : (
           <ModelBoundary fallback={<Monument kind={station.kind} color={station.color} />}>
-            <Suspense fallback={<Monument kind={station.kind} color={station.color} />}>
+            <Suspense fallback={null}>
               <StationModel id={station.id} />
+              {station.id === 'sobre' && (
+                <Reveal>
+                  <Windows items={HOUSE_WINDOWS} />
+                </Reveal>
+              )}
             </Suspense>
           </ModelBoundary>
-        ) : (
-          <Monument kind={station.kind} color={station.color} />
         )}
       </group>
 
       {/* Faro emisivo (lo recoge el bloom) */}
-      <mesh ref={beaconRef} position={[0, 4.4, 0]}>
-        <sphereGeometry args={[0.32, 20, 20]} />
+      <mesh ref={beaconRef} position={[0, beaconY, 0]}>
+        <octahedronGeometry args={[0.3, 0]} />
         <meshStandardMaterial
           color={station.color}
           emissive={station.color}
@@ -204,27 +162,32 @@ export function StationMarker({ station, position }) {
           toneMapped={false}
         />
       </mesh>
-      <pointLight ref={lightRef} position={[0, 4.4, 0]} color={station.color} distance={9} intensity={2} />
-
-      {/* Haz vertical sutil */}
-      <mesh ref={beamRef} position={[0, 3, 0]}>
-        <cylinderGeometry args={[0.05, 0.16, 2.6, 8]} />
-        <meshBasicMaterial color={station.color} transparent opacity={0.18} toneMapped={false} />
-      </mesh>
+      <pointLight ref={lightRef} position={[0, beaconY, 0]} color={station.color} distance={9} intensity={2} />
 
       {/* Etiqueta flotante (oculta mientras hay un panel o menú abierto) */}
       {!overlayOpen && (
       <Html
-        position={[0, 5.4, 0]}
+        position={[0, beaconY + 0.95, 0]}
         center
         distanceFactor={16}
         occlude={false}
-        pointerEvents="none"
         calculatePosition={labelPosition}
         zIndexRange={[4, 0]}
       >
-        <div
+        {/* También abre la sección. Sin foco de teclado: para eso está el menú. */}
+        <button
+          type="button"
+          tabIndex={-1}
+          onClick={(e) => {
+            // Si el clic llega al lienzo, cuenta como "clic al vacío" y cierra el panel.
+            e.stopPropagation()
+            setHovered(false)
+            open(station.id)
+          }}
+          onPointerEnter={() => setHovered(true)}
+          onPointerLeave={() => setHovered(false)}
           style={{
+            cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             gap: 8,
@@ -245,7 +208,7 @@ export function StationMarker({ station, position }) {
         >
           <StationIcon id={station.id} size={16} color={nearby ? '#fff' : station.color} />
           {station.name}
-        </div>
+        </button>
       </Html>
       )}
     </group>

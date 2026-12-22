@@ -27,7 +27,9 @@ const INTERACT_R = 3.6
 // Radio de "zona" de cada estación: más amplio que el de interacción, para que la
 // notificación de llegada aparezca al acercarse, antes del prompt de "Entrar".
 const ZONE_R = 6.4
-const CAM_OFFSET = new THREE.Vector3(0, 12.5, 16.5)
+const CAM_OFFSET = new THREE.Vector3(0, 10, 20.5)
+// Cuánto sobre el avatar mira la cámara: más alto, más cielo y horizonte.
+const LOOK_UP = 3.1
 // Parallax: cuánto se desplaza la cámara siguiendo el puntero (sensación folio).
 const PARALLAX_POS = new THREE.Vector2(2.6, 1.1) // desplazamiento de la cámara (x, y)
 const PARALLAX_LOOK = new THREE.Vector2(1.1, 0.5) // desplazamiento del punto mirado
@@ -54,9 +56,9 @@ const ORBIT_SPEED = 0.06 // rad/s
 // según la forma del monumento (la torre, desde abajo; el buzón, de cerca).
 const SHOTS = {
   sobre: { from: [6.2, 4.2, 7.0], look: [0, 1.9, -0.4] },
-  proyectos: { from: [-4.6, 4.0, 7.0], look: [-0.6, 1.6, 0] },
-  experiencia: { from: [4.2, 2.9, 9.2], look: [0, 3.4, 0] },
-  stack: { from: [6.6, 4.2, 6.0], look: [0, 1.9, 0] },
+  proyectos: { from: [-4.0, 3.2, 6.4], look: [0, 1.9, 0] },
+  experiencia: { from: [4.4, 3.2, 10.4], look: [0, 3.2, 0] },
+  stack: { from: [5.6, 3.6, 8.6], look: [0, 2.3, 0] },
   contacto: { from: [-4.2, 3.4, 5.2], look: [0, 1.8, 0] },
 }
 const DEFAULT_SHOT = { from: [0, 8, 8.6], look: [0, 2.4, 0] }
@@ -299,7 +301,7 @@ export function Player({ reducedMotion = false }) {
         CAM_OFFSET.y * pull,
         g.position.z + CAM_OFFSET.z * pull
       )
-      _lookDesired.set(g.position.x, g.position.y + 1.2, g.position.z)
+      _lookDesired.set(g.position.x, g.position.y + LOOK_UP, g.position.z)
     }
 
     // Parallax de puntero: desplaza sutilmente cámara y punto mirado siguiendo el

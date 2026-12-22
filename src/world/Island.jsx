@@ -1,13 +1,15 @@
 import React, { useMemo } from 'react'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { sampleHeight, TOP_Y, ISLAND_R, AMP } from './terrain'
 import { walkTo } from './autopilot'
 import { playerPos } from './playerState'
 import { useStore } from '../store'
+import { groundShaded, updateGroundMask } from './groundMask'
 
 // Isla circular: una tapa de pasto con RELIEVE (lomas suaves), un faldón verde
 // vertical en el borde, un talud de tierra hacia el agua y un anillo de arena.
-// Los caminos los dibuja el empedrado (Walkway).
+// Los caminos los dibuja el empedrado (Paving).
 
 // Resolución de la malla de pasto. Una rejilla radial (anillos × sectores) es
 // circular por construcción y, con flatShading, da facetas low-poly limpias.
@@ -38,8 +40,8 @@ function patchNoise(x, z) {
 // Playa en pendiente: el pasto baja a SHORE_GRASS_Y en el rim y desde ahí una
 // arena desciende hasta meterse bajo el agua (BEACH_BOTTOM).
 const SHORE_GRASS_Y = 0.45
-const BEACH_OUT = 28
-const BEACH_BOTTOM = -0.9
+const BEACH_OUT = 35 // sigue bajo el agua: se ve por transparencia
+const BEACH_BOTTOM = -3.26
 const GRASS_EDGE_START = 20 // donde el pasto empieza a rodar hacia la orilla
 
 function buildGrassTop() {
@@ -130,13 +132,16 @@ function onGroundClick(e) {
 
 export function Island() {
   const grassTop = useMemo(buildGrassTop, [])
+  const grass = useMemo(
+    () => groundShaded(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true })),
+    []
+  )
+  useFrame(updateGroundMask)
 
   return (
     <group>
       {/* Tapa de pasto con relieve (lomas) y tinte por altura */}
-      <mesh geometry={grassTop} receiveShadow onClick={onGroundClick}>
-        <meshStandardMaterial vertexColors roughness={1} flatShading />
-      </mesh>
+      <mesh geometry={grassTop} material={grass} receiveShadow onClick={onGroundClick} />
 
       {/* Playa en pendiente: arena que baja del rim del pasto (SHORE_GRASS_Y)
           hasta meterse bajo el agua, reemplazando el viejo canto vertical. */}
