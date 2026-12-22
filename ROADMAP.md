@@ -15,25 +15,25 @@ Mediciones en el build y el servidor local, a 1280×800. El entorno de medición
 | Draw calls por frame | 479 | menos de 120 |
 | Triángulos del avatar | 272.412 | 15.000 a 20.000 |
 | Triángulos de Chanel | 144.672 | 10.000 a 15.000 |
-| Si falla el CDN del HDRI | página en blanco | el mundo carga igual |
+| Si falla el HDRI | ~~página en blanco~~ resuelto en la fase 0 | el mundo carga igual |
 | fps en escritorio / celular de gama media | sin medir | 60 / 30 o más |
 
 **Tamaño:** S = cambio puntual · M = varios archivos · L = rediseño o trabajo de modelos.
 
 ---
 
-## Fase 0 · Errores visibles
+## Fase 0 · Errores visibles ✅
 
-Son cambios chicos y se notan de inmediato.
+Completada el 22 de diciembre de 2026.
 
-| # | Qué pasa | Qué hacer | Tamaño |
-| --- | --- | --- | --- |
-| 0.1 | **Si no carga el HDRI, la página queda en blanco.** `<Environment preset="park">` lo descarga de un CDN externo (`raw.githack.com`) y su error no se captura, así que se cae toda la app. Comprobado también en el build de producción. | Guardar el HDRI en `public/` y envolverlo en `ModelBoundary` (`Scene.jsx`). | S |
-| 0.2 | **Las hojas que caen se ven como cuadrados negros.** El material usa `vertexColors`, pero la geometría no tiene ese atributo. | Quitar `vertexColors` en `Leaves` (`Ambiance.jsx:90`). El color por instancia sigue funcionando. | S |
-| 0.3 | **Hay un círculo oscuro sin función abajo a la derecha en escritorio.** Es el botón táctil "Entrar": `.touch-act` pisa el `display: none` de `.touch-only`. | Corregir la especificidad en `styles.css`. | S |
-| 0.4 | **En móvil los controles se enciman.** El botón de sonido queda sobre el joystick, y el trofeo choca con "Secciones". | Mover el sonido a la barra superior y compactarla bajo 480 px. | S |
-| 0.5 | **El loader se cierra a los 6 segundos aunque falten modelos.** A 20 Mbps, los 17,9 MB tardan unos 7 s, así que los objetos aparecen de golpe. | Esperar solo lo esencial y usar el límite de tiempo únicamente si la carga se detuvo (`Loader.jsx`). | S |
-| 0.6 | **"Reducir movimiento" se respeta a medias.** El vuelo inicial y la órbita en reposo siguen activos. | Entrar con un fundido y desactivar la órbita (`Player.jsx`). | S |
+| # | Qué pasaba | Cómo quedó |
+| --- | --- | --- |
+| 0.1 | Si no cargaba el HDRI externo, la página quedaba en blanco. | El HDRI se sirve desde `public/env/` (158 KB) y, si falla, el mundo carga con sus propias luces. |
+| 0.2 | Las hojas se veían como cuadrados negros. Las mariposas tenían el mismo error. | Ambas muestran sus colores. |
+| 0.3 | Había un círculo sin función en escritorio. | El botón táctil solo aparece en pantallas táctiles. |
+| 0.4 | En móvil, el sonido quedaba sobre el joystick y la barra superior se encimaba. | El sonido pasó a la barra superior, que se compacta. Sin solapes a 390 ni a 360 px. |
+| 0.5 | El loader se cerraba a los 6 s aunque faltaran modelos. | Espera lo esencial (`Essentials.jsx`) y no a las mascotas. Si pasan 15 s sin ningún avance, entra igual. |
+| 0.6 | "Reducir movimiento" se respetaba a medias. | Sin vuelo de entrada ni órbita en reposo. |
 
 ---
 
@@ -77,7 +77,7 @@ Ninguna animación se ve fluida si el equipo no alcanza a dibujarla. **Es la fas
 | --- | --- | --- | --- |
 | 3.1 | **Una sola dirección de arte** | Conviven un avatar semirrealista, mascotas con textura fotográfica, árboles low-poly y una torre medieval. Definir una paleta de 8 a 10 colores y un solo tipo de material. **Es lo que más separa "assets sueltos" de "mundo diseñado".** | L |
 | 3.2 | **Tone mapping** | El postprocesado lo desactiva y no se vuelve a agregar, por lo que las luces se cortan de golpe. Sumar el efecto `ToneMapping` (AgX o ACES) y recalibrar la luz. | S |
-| 3.3 | **Gradación más limpia** | Bajar la viñeta (0,74 oscurece mucho los bordes) y revisar contraste y saturación después de 3.2. | S |
+| 3.3 | **Gradación más limpia** | El HDRI tiñe todo de azul: con él los troncos se ven morados y el techo de la casa, magenta; sin él se ven café y rojo. Bajar su intensidad. También bajar la viñeta (0,74 oscurece mucho los bordes) y revisar contraste y saturación después de 3.2. | S |
 | 3.4 | **Sombras de contacto** | Oclusión ambiental horneada o sombras tipo mancha, para que los objetos no parezcan flotar. | M |
 | 3.5 | **Jerarquía visual** | Los caminos oscuros llaman más la atención que los destinos. Aclararlos y reservar el color intenso para lo interactivo. | S |
 | 3.6 | **Monumentos que cuenten algo** | Pantallas con capturas reales de tus productos en Proyectos, un taller con módulos en Stack, una torre que crece por etapa en Experiencia. | L |
@@ -140,7 +140,7 @@ El objetivo: que un reclutador encuentre tu trabajo en 10 segundos y que quien q
 
 ## Orden recomendado
 
-1. **Fase 0 completa**, partiendo por 0.1.
+1. ~~Fase 0 completa.~~ Lista.
 2. **1.1 a 1.4:** quitan la mayor parte del peso.
 3. **2.1, 2.2 y 2.4, más 3.2:** el cambio más notorio en fluidez y aspecto.
 4. **4.1 a 4.5 y 4.7:** navegación.

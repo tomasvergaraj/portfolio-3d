@@ -20,7 +20,7 @@ npm run build    # build de producción en dist/
 npm run preview  # previsualiza el build
 ```
 
-> La primera carga descarga las fuentes de Google Fonts y un mapa de entorno (HDRI) desde un CDN. Si no hay red, la escena igual se ilumina con luces propias y entra después de unos segundos.
+> Lo único externo son las fuentes de Google Fonts. El mapa de entorno (HDRI "park" de Poly Haven, CC0) se sirve desde `public/env/`; si no carga, la escena se ilumina con sus luces propias.
 
 ## Despliegue
 
@@ -44,7 +44,7 @@ Casi todo vive en dos lugares:
 
 Otros puntos útiles:
 
-- **`src/world/Scene.jsx`** — luces, niebla, cielo y el preset del `Environment` (`"park"`, `"sunset"`, `"dawn"`, etc.).
+- **`src/world/Scene.jsx`** — luces, niebla, cielo y el `Environment` (el archivo HDRI se define en `src/world/Essentials.jsx`).
 - **`src/world/Player.jsx`** — velocidad, cámara, el avatar y el perro.
 - **`src/world/Effects.jsx`** — intensidad del bloom y la viñeta.
 
