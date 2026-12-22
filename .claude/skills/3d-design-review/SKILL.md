@@ -21,7 +21,8 @@ diagnostica. Para aplicar arreglos usa `3d-iterate`.
 | Aspecto | Archivo |
 | --- | --- |
 | Luces, niebla, cielo, preset de Environment | `src/world/Scene.jsx` |
-| Forma de la isla, caminos, plaza, materiales del suelo | `src/world/Island.jsx` |
+| Forma de la isla / caminos y plaza | `src/world/Island.jsx` / `src/world/Paving.jsx` |
+| Paleta / hora del día / monumentos | `src/world/palette.js` / `daylight.js` / `Monuments.jsx` |
 | Agua / oleaje | `src/world/Water.jsx` |
 | Árboles, rocas, nubes, distribución (PRNG) | `src/world/Scenery.jsx` |
 | Avatar, perro, cámara, velocidad, balanceo | `src/world/Player.jsx` |

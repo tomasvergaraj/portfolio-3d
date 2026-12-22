@@ -75,19 +75,27 @@ Completada el 22 de diciembre de 2026.
 
 ---
 
-## Fase 3 · Un 3D más profesional
+## Fase 3 · Un 3D más profesional ✅
 
-| # | Mejora | Detalle | Tamaño |
-| --- | --- | --- | --- |
-| 3.1 | **Una sola dirección de arte** | Conviven un avatar semirrealista, mascotas con textura fotográfica, árboles low-poly y una torre medieval. Definir una paleta de 8 a 10 colores y un solo tipo de material. **Es lo que más separa "assets sueltos" de "mundo diseñado".** | L |
-| 3.2 | **Tone mapping** | El postprocesado lo desactiva y no se vuelve a agregar, por lo que las luces se cortan de golpe. Sumar el efecto `ToneMapping` (AgX o ACES) y recalibrar la luz. | S |
-| 3.3 | **Gradación más limpia** | El HDRI tiñe todo de azul: con él los troncos se ven morados y el techo de la casa, magenta; sin él se ven café y rojo. Bajar su intensidad. También bajar la viñeta (0,74 oscurece mucho los bordes) y revisar contraste y saturación después de 3.2. | S |
-| 3.4 | **Sombras de contacto** | Oclusión ambiental horneada o sombras tipo mancha, para que los objetos no parezcan flotar. | M |
-| 3.5 | **Jerarquía visual** | Los caminos oscuros llaman más la atención que los destinos. Aclararlos y reservar el color intenso para lo interactivo. | S |
-| 3.6 | **Monumentos que cuenten algo** | Pantallas con capturas reales de tus productos en Proyectos, un taller con módulos en Stack, una torre que crece por etapa en Experiencia. | L |
-| 3.7 | **Identidad local** | Paltos, la silueta del cerro La Campana y detalles de Nexo. Nadie más tiene un portafolio ambientado en Quillota. | L |
-| 3.8 | **Agua y horizonte** | Transparencia en la orilla, espuma alrededor de rocas y más cielo visible en cámara. | M |
-| 3.9 | **Noche completa** | Usar la hora de Chile para elegir la luz inicial, con faroles y ventanas encendidas. | M |
+Completada el 22 de diciembre de 2026.
+
+| # | Mejora | Cómo quedó |
+| --- | --- | --- |
+| 3.1 | Una sola dirección de arte | Diez colores y un material mate de caras planas para todo el mundo (`palette.js`). El avatar y las mascotas conservan su modelo y su pelaje. |
+| 3.2 | Tone mapping | Efecto `ToneMapping` en modo Neutral: cuida las luces altas sin virar los colores. Se eligió en vez de AgX o ACES porque estos tienden a lavar o virar la paleta. |
+| 3.3 | Gradación más limpia | El HDRI bajó a un 10 % y ya no tiñe de azul. Viñeta de 0,74 a 0,42. |
+| 3.4 | Sombras de contacto | Pintadas en una textura del suelo (`groundMask.js`) a partir de los obstáculos: sin mallas ni draw calls extra. |
+| 3.5 | Jerarquía visual | Caminos y plaza de adoquines claros (`Paving.jsx`). El color intenso queda para los faros de las estaciones. |
+| 3.6 | Monumentos que cuentan algo | Proyectos: escritorio con capturas reales de Nexo Factura, Navaxa, NexoCotiza y Nexo Software. Stack: grúa que apila los módulos. Experiencia: torre con un piso por etapa y el siguiente en obra. |
+| 3.7 | Identidad local | Paltos con paltas, La Campana y El Roble en el horizonte, y la bandera de Nexo. |
+| 3.8 | Agua y horizonte | Orilla transparente, espuma en los roqueríos y mar que se funde con el cielo. La cámara va más baja para mostrar el horizonte. |
+| 3.9 | Noche completa | La luz inicial sale de la altura real del sol en Quillota y avanza una hora por minuto. De noche se encienden faroles y ventanas. Para ver otra hora: `?hora=21`. |
+
+**Costo:** 112 draw calls y 209.000 triángulos por cuadro (antes 115 y 222.000), con 4,1 MB de descarga.
+
+**Además:** las etiquetas flotantes de las estaciones ahora abren su sección; antes se tragaban el clic.
+
+**Si agregas una etapa o un producto:** los pisos de la torre están en `STAGES` y las capturas en `public/pantallas.webp` (mosaico de 2×2), ambos usados por `Monuments.jsx`.
 
 ---
 
@@ -147,9 +155,8 @@ El objetivo: que un reclutador encuentre tu trabajo en 10 segundos y que quien q
 1. ~~Fase 0 completa.~~ Lista.
 2. ~~Fase 1.~~ Lista; falta medir fps en equipos reales.
 3. ~~Fase 2.~~ Lista.
-4. **3.2 y 3.3:** luz y color, el cambio más notorio en aspecto.
+4. ~~Fase 3.~~ Lista.
 5. **4.1 a 4.5 y 4.7:** navegación.
 6. **4.6 y 5.3:** fichas de proyecto, lo que más pesa para que te contacten.
-7. **3.1, 3.6 y 3.7:** rediseño artístico, ya sobre una base liviana.
 
 **Lo que dejaría fuera por ahora:** motor de física, minijuegos, más mascotas o más efectos. Suman peso y no ayudan a que alguien entienda tu trabajo.

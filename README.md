@@ -46,7 +46,10 @@ Otros puntos útiles:
 
 - **`src/world/Scene.jsx`** — luces, niebla, cielo y el `Environment` (el archivo HDRI se define en `src/world/Essentials.jsx`).
 - **`src/world/Player.jsx`** — velocidad, cámara, el avatar y el perro.
-- **`src/world/Effects.jsx`** — intensidad del bloom y la viñeta.
+- **`src/world/Effects.jsx`** — bloom, tone mapping y viñeta.
+- **`src/world/palette.js`** — los diez colores del mundo.
+- **`src/world/daylight.js`** — luz según la hora real en Quillota. Agrega `?hora=21` a la URL para ver otra hora.
+- **`src/world/Monuments.jsx`** — escritorio, grúa y torre: capturas, módulos y etapas.
 
 ### Cambiar el avatar por un modelo 3D real
 
