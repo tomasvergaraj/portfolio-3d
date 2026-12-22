@@ -50,22 +50,22 @@ export const PROFILE = {
       title: 'Dónde he estado construyendo.',
       items: [
         {
-          when: 'Actualidad',
+          when: '2026 — Presente',
           role: 'Full-Stack Developer',
           org: 'Laudus',
           text: 'Desarrollo full-stack en un ERP/POS SaaS.',
         },
         {
-          when: '2026 — Presente',
+          when: '2023 — Presente',
           role: 'Fundador y desarrollador full-stack',
           org: 'Nexo Software SpA',
           text: 'Empresa de software a medida y productos SaaS propios. Diseño, desarrollo y operación de plataformas. Lancé Nexo Fitness como primer producto; hoy también están Nexo POS, NexoCotiza y Nexo Factura, que ya emite documentos ante el SII.',
         },
         {
-          when: '2025 — Presente',
-          role: 'Full Stack Developer',
+          when: '2021 — 2026',
+          role: 'Técnico TIC y desarrollador de sistemas internos',
           org: 'Hospital Biprovincial Quillota–Petorca',
-          text: 'Desarrollo de aplicaciones web escalables con React y Node.js, y sistemas internos de apoyo a la gestión clínica.',
+          text: 'Desarrollé una plataforma de rutas para hospitalización domiciliaria, un sistema de horas extraordinarias que lee los PDF con OCR y arma las planillas oficiales, y fichas clínicas para una red aislada de internet. También mantuve el ERP del hospital.',
         },
         {
           when: '2023 — 2025',
@@ -119,22 +119,22 @@ export const PROFILE = {
       title: "Where I've been building.",
       items: [
         {
-          when: 'Current',
+          when: '2026 — Present',
           role: 'Full-Stack Developer',
           org: 'Laudus',
           text: 'Full-stack development on an ERP/POS SaaS.',
         },
         {
-          when: '2026 — Present',
+          when: '2023 — Present',
           role: 'Founder and full-stack developer',
           org: 'Nexo Software SpA',
           text: "Custom software company with its own SaaS products. I design, build and run the platforms. Nexo Fitness was the first product; today there are also Nexo POS, NexoCotiza and Nexo Factura, which already issues documents with Chile's tax authority (SII).",
         },
         {
-          when: '2025 — Present',
-          role: 'Full Stack Developer',
+          when: '2021 — 2026',
+          role: 'ICT technician and internal systems developer',
           org: 'Hospital Biprovincial Quillota–Petorca',
-          text: 'Scalable web applications with React and Node.js, and internal systems that support clinical management.',
+          text: 'I built a route-planning platform for home hospitalization, an overtime system that reads PDFs with OCR and produces the official spreadsheets, and clinical records for a network isolated from the internet. I also maintained the hospital ERP.',
         },
         {
           when: '2023 — 2025',

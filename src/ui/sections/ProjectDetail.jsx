@@ -51,6 +51,16 @@ export function ProjectDetail({ slug }) {
         <h2>{t.solution}</h2>
         <p>{x.solution}</p>
       </section>
+      {x.status && (
+        <section className="pj-sec">
+          <h2>{t.status}</h2>
+          <ul>
+            {x.status.map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="pj-sec">
         <h2>{t.features}</h2>
         <ul>

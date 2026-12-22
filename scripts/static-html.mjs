@@ -62,15 +62,24 @@ const head = `<title>${esc(title)}</title>
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(p.pitch)}" />
     <meta property="og:image" content="${SITE_URL}og.jpg" />
+    <meta property="og:image:secure_url" content="${SITE_URL}og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Isla 3D del portafolio de ${esc(p.name)}" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="${SITE_URL}og.jpg" />
     <script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>`
+
+// Los mismos datos en /contenido.json, para que el portafolio 2D los tome de aquí.
+const content = { contact: CONTACT, profile: PROFILE, tools: TOOLS, projects: PROJECTS }
 
 // Plugin de Vite: llena las marcas <!--head-->, <!--cover--> y <!--full--> de index.html.
 export const staticHtml = () => ({
   name: 'static-html',
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'contenido.json', source: JSON.stringify(content, null, 2) })
+  },
   transformIndexHtml: {
     order: 'pre',
     handler: (html) =>

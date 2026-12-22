@@ -2,6 +2,7 @@
 //   group: 'destacados' | 'productos' | 'clientes' | 'otros'
 //   shot:  captura real (1280×800) en public/proyectos/, si la hay
 //   logo:  { src, bg, zoom }; `zoom` compensa el aire alrededor del dibujo
+//   status: en qué está hoy; solo hechos comprobables (opcional)
 //   live / repo: enlaces; `demo: true` si el enlace es una demostración
 
 export const GROUPS = ['destacados', 'productos', 'clientes', 'otros']
@@ -29,6 +30,11 @@ export const PROJECTS = [
         'Emitir una factura electrónica en Chile exige folios autorizados, timbre, firma digital y envío al SII. Basta que falle un paso para quedarse sin documento válido.',
       solution:
         'Construí una plataforma multiempresa que cubre el ciclo completo: calcula el IVA, arma y valida el XML, lo timbra, lo firma y lo envía. Si el SII no responde, el documento queda en contingencia y se reintenta.',
+      status: [
+        'Nexo Software opera con este sistema, autorizado por el SII',
+        'Emite 6 tipos de documento tributario',
+        'Más de 300 pruebas automáticas',
+      ],
       features: [
         'Facturas, boletas y notas de crédito y débito',
         'Folios seguros aunque se emita en paralelo',
@@ -42,6 +48,11 @@ export const PROJECTS = [
         'Issuing an electronic invoice in Chile requires authorized folio numbers, an electronic stamp, a digital signature and delivery to the tax authority. If one step fails, there is no valid document.',
       solution:
         'I built a multi-company platform that covers the full cycle: it calculates VAT, builds and validates the XML, stamps it, signs it and sends it. If the tax authority is unavailable, the document is held and retried.',
+      status: [
+        'Nexo Software runs on this system, authorized by the SII',
+        'Issues 6 types of tax document',
+        'More than 300 automated tests',
+      ],
       features: [
         'Invoices, receipts, and credit and debit notes',
         'Safe folio numbering under concurrent issuing',
@@ -63,11 +74,15 @@ export const PROJECTS = [
     repo: 'https://github.com/tomasvergaraj/hambuscador',
     role: ROLE.full,
     es: {
-      summary: 'Buscador y ranking de hamburgueserías de todo Chile, con 1.481 locales y mapa propio.',
+      summary: 'Buscador y ranking de hamburgueserías de todo Chile, con más de 1.450 locales y mapa propio.',
       problem:
         'No existía un lugar dedicado en Chile para descubrir hamburgueserías con reseñas confiables. Las apps generalistas mezclan rubros.',
       solution:
         'Construí una plataforma pensada primero para el celular, con búsqueda geográfica, mapa interactivo, reseñas con fotos y un flujo para que los dueños reclamen su local. Cubre las 16 regiones.',
+      status: [
+        'En línea en hambuscador.cl',
+        'Más de 1.450 locales publicados en las 16 regiones',
+      ],
       features: [
         'Búsqueda por cercanía con PostGIS',
         'Mapa vectorial servido por el propio sitio',
@@ -76,11 +91,15 @@ export const PROJECTS = [
       ],
     },
     en: {
-      summary: 'Search and ranking of burger places across Chile, with 1,481 listings and a self-hosted map.',
+      summary: 'Search and ranking of burger places across Chile, with more than 1,450 listings and a self-hosted map.',
       problem:
         'Chile had no dedicated place to discover burger spots with reliable reviews. General-purpose apps mix every kind of business.',
       solution:
         'I built a mobile-first platform with geographic search, an interactive map, photo reviews and a flow for owners to claim their listing. It covers all 16 regions.',
+      status: [
+        'Live at hambuscador.cl',
+        'More than 1,450 published listings across all 16 regions',
+      ],
       features: [
         'Proximity search with PostGIS',
         'Self-hosted vector map',
@@ -97,6 +116,7 @@ export const PROJECTS = [
     logo: { src: '/logo-navaxa.svg' },
     shot: '/proyectos/navaxa.webp',
     stack: ['Next.js', 'TypeScript', 'Prisma', 'PostgreSQL', 'Claude API', 'Turborepo'],
+    live: 'https://navaxa.cl',
     repo: 'https://github.com/tomasvergaraj/navaxa',
     role: ROLE.full,
     es: {
@@ -105,6 +125,9 @@ export const PROJECTS = [
         'Una barbería necesita saber qué corte lleva cada cliente, cuándo hay hora libre y cuánto le toca a cada barbero, todo en un mismo lugar.',
       solution:
         'Construí un SaaS que reúne un CRM con historial visual de cortes, agenda con disponibilidad real, comisiones por barbero y mensajes automáticos, y que sugiere el próximo corte con IA.',
+      status: [
+        'En línea en navaxa.cl, con prueba gratis de 14 días',
+      ],
       features: [
         'Historial de cortes en imágenes por cliente',
         'Agenda con disponibilidad real',
@@ -118,6 +141,9 @@ export const PROJECTS = [
         "A barbershop needs to know each client's usual cut, which slots are free and what each barber has earned, all in one place.",
       solution:
         'I built a SaaS that combines a CRM with a visual history of cuts, bookings with real availability, commissions per barber and automated messages, and that suggests the next cut with AI.',
+      status: [
+        'Live at navaxa.cl, with a 14-day free trial',
+      ],
       features: [
         'Photo history of cuts per client',
         'Bookings with real availability',
@@ -128,13 +154,13 @@ export const PROJECTS = [
   },
   {
     slug: 'nexo-fitness',
+    shot: '/proyectos/nexo-fitness.webp',
     group: 'productos',
     name: 'Nexo Fitness',
     tag: 'SaaS',
     logo: { src: '/logo-nexofitness.webp', bg: DARK, zoom: 1.2 },
-    stack: ['TypeScript', 'React', 'Node.js', 'Docker'],
+    stack: ['React', 'TypeScript', 'FastAPI', 'PostgreSQL', 'Webpay', 'Docker'],
     live: 'https://nexofitness.cl/',
-    repo: 'https://github.com/tomasvergaraj/nexo-fitness',
     role: ROLE.full,
     es: {
       summary: 'Gestión integral de gimnasios: socios, planes, pagos y vencimientos. En producción.',
@@ -142,6 +168,10 @@ export const PROJECTS = [
         'Los gimnasios pequeños y medianos no tienen herramientas accesibles para gestionar socios, controlar vencimientos y administrar pagos.',
       solution:
         'Desarrollé un SaaS con panel de administración, gestión de socios y control de membresías, donde varios gimnasios operan aislados en una misma plataforma.',
+      status: [
+        'En línea en nexofitness.cl, con prueba gratis de 14 días',
+        'Cobra con Webpay y Transbank',
+      ],
       features: ['Socios, planes y membresías', 'Alertas de vencimiento', 'Administración de pagos', 'Panel de estadísticas'],
     },
     en: {
@@ -149,11 +179,17 @@ export const PROJECTS = [
       problem: 'Small and medium gyms lack accessible tools to manage members, track renewals and handle payments.',
       solution:
         'I built a SaaS with an admin panel, member management and membership control, where several gyms run in isolation on the same platform.',
+      status: [
+        'Live at nexofitness.cl, with a 14-day free trial',
+        'Takes payments with Webpay and Transbank',
+      ],
       features: ['Members, plans and memberships', 'Renewal alerts', 'Payment management', 'Statistics dashboard'],
     },
   },
   {
     slug: 'nexo-pos',
+    shot: '/proyectos/nexo-pos.webp',
+    demoData: true,
     group: 'productos',
     name: 'Nexo POS',
     tag: 'Retail',
@@ -205,6 +241,8 @@ export const PROJECTS = [
   },
   {
     slug: 'nexo-transcriptor',
+    shot: '/proyectos/nexo-transcriptor.webp',
+    demoData: true,
     group: 'productos',
     name: 'Nexo Transcriptor',
     tag: 'IA',
@@ -231,6 +269,7 @@ export const PROJECTS = [
   },
   {
     slug: 'fertomart',
+    shot: '/proyectos/fertomart.webp',
     group: 'clientes',
     name: 'Fertomart',
     tag: 'Landing',
@@ -256,6 +295,7 @@ export const PROJECTS = [
   },
   {
     slug: 'bugueno-hormigones',
+    shot: '/proyectos/bugueno-hormigones.webp',
     group: 'clientes',
     name: 'Bugueño Hormigones',
     tag: 'Landing',
@@ -280,6 +320,8 @@ export const PROJECTS = [
   },
   {
     slug: 'sistema-sumariales',
+    shot: '/proyectos/sistema-sumariales.webp',
+    demoData: true,
     group: 'otros',
     name: 'Sistema de Sumariales',
     tag: 'Full-stack',
