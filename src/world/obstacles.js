@@ -14,8 +14,12 @@ const FOOTPRINT = {
   contacto: [[0, 0.1, 0.4]],
 }
 
+// Si entre dos obstáculos queda menos que esto, el avatar no cabe: se rodean juntos.
+const MIN_GAP = 1
+
 const groups = new Map()
 let all = []
+let blocks = new Map() // obstáculo → todos los del bloque que forma con sus vecinos
 let version = 0
 
 // Registra (o reemplaza) un grupo de obstáculos [{ x, z, r }]. Para el suelo, además:
@@ -23,6 +27,19 @@ let version = 0
 export function setObstacles(key, list) {
   groups.set(key, list)
   all = [...groups.values()].flat()
+  blocks = new Map()
+  for (const start of all) {
+    if (blocks.has(start)) continue
+    const block = [start]
+    blocks.set(start, block)
+    for (const a of block) {
+      for (const b of all) {
+        if (blocks.has(b) || Math.hypot(a.x - b.x, a.z - b.z) - a.r - b.r >= MIN_GAP) continue
+        blocks.set(b, block)
+        block.push(b)
+      }
+    }
+  }
   version++
 }
 
@@ -55,7 +72,7 @@ export function collide(pos, radius) {
 }
 
 // Dirección (unitaria, en `out`) para ir de `pos` a (tx, tz) rodeando el primer
-// obstáculo que corta la línea recta.
+// obstáculo que corta la línea recta, junto con los que están pegados a él.
 export function steer(pos, tx, tz, radius, out) {
   let dx = tx - pos.x
   let dz = tz - pos.z
@@ -64,27 +81,45 @@ export function steer(pos, tx, tz, radius, out) {
   dz /= dist
   let hit = null
   let hitAlong = Infinity
-  let hitSide = 0
   for (const o of all) {
     const ox = o.x - pos.x
     const oz = o.z - pos.z
     const along = ox * dx + oz * dz
     if (along <= 0 || along >= dist || along >= hitAlong) continue
-    const side = ox * dz - oz * dx // desvío del centro respecto a la recta
-    if (Math.abs(side) >= o.r + radius) continue
+    if (Math.abs(ox * dz - oz * dx) >= o.r + radius) continue
     hit = o
     hitAlong = along
-    hitSide = side
   }
   if (hit) {
-    // Apunta justo afuera del borde, por el lado que menos desvía.
-    const s = hitSide > 0 ? -1 : 1
-    const clear = hit.r + radius + 0.3
-    dx = hit.x + dz * s * clear - pos.x
-    dz = hit.z - ((tx - pos.x) / dist) * s * clear - pos.z
-    const l = Math.hypot(dx, dz) || 1
-    dx /= l
-    dz /= l
+    // Hasta dónde llega el bloque a cada lado de la recta; pasa por el que menos desvía.
+    let lo = Infinity
+    let hi = -Infinity
+    let loO = hit
+    let hiO = hit
+    for (const o of blocks.get(hit)) {
+      const ox = o.x - pos.x
+      const oz = o.z - pos.z
+      const along = ox * dx + oz * dz
+      if (along <= 0 || along >= dist) continue
+      const side = ox * dz - oz * dx
+      const clear = o.r + radius
+      if (side - clear < lo) {
+        lo = side - clear
+        loO = o
+      }
+      if (side + clear > hi) {
+        hi = side + clear
+        hiO = o
+      }
+    }
+    const s = hi < -lo ? 1 : -1
+    const o = s > 0 ? hiO : loO
+    const clear = (o.r + radius + 0.3) * s
+    const px = o.x + dz * clear - pos.x
+    const pz = o.z - dx * clear - pos.z
+    const l = Math.hypot(px, pz) || 1
+    dx = px / l
+    dz = pz / l
   }
   out.x = dx
   out.z = dz

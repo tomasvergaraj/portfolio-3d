@@ -17,8 +17,10 @@ import { revealFactor } from './reveal'
 // escenografía siempre visible; sólo la luz sube con `dusk`.
 // Uno junto a cada camino, del lado que se aleja del frente (0°), para no quedar
 // entre la cámara y el avatar.
-const ANGLES = STATIONS.map((s) => s.angle + (s.angle <= 180 ? 17 : -17))
-const R = 7.5
+// El de Proyectos va más afuera: en su lugar taparía el paso entre un árbol y una roca.
+const SPOTS = STATIONS.map((s) =>
+  s.id === 'proyectos' ? [s.angle + 13, 10.5] : [s.angle + (s.angle <= 180 ? 17 : -17), 7.5]
+)
 const HEAD_Y = 1.7
 const WARM = '#ffcf87'
 
@@ -36,10 +38,10 @@ export function Lanterns() {
 
   const posts = useMemo(
     () =>
-      ANGLES.map((a) => {
+      SPOTS.map(([a, r]) => {
         const rad = (a * Math.PI) / 180
-        const x = Math.sin(rad) * R
-        const z = Math.cos(rad) * R
+        const x = Math.sin(rad) * r
+        const z = Math.cos(rad) * r
         return { x, y: sampleHeight(x, z), z, phase: a }
       }),
     []
