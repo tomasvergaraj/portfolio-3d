@@ -87,7 +87,9 @@ export function Leaves({ reducedMotion = false }) {
   return (
     <instancedMesh ref={ref} args={[undefined, undefined, COUNT]} frustumCulled={false}>
       <planeGeometry args={[1, 1]} />
-      <meshStandardMaterial vertexColors side={THREE.DoubleSide} roughness={1} />
+      {/* Sin `vertexColors`: el plano no trae atributo de color y las hojas salían
+          negras. El tinte por hoja lo da instanceColor (setColorAt). */}
+      <meshStandardMaterial side={THREE.DoubleSide} roughness={1} />
     </instancedMesh>
   )
 }
@@ -177,7 +179,7 @@ export function Butterflies() {
   return (
     <instancedMesh ref={ref} args={[undefined, undefined, BFLY_COUNT]} frustumCulled={false}>
       <planeGeometry args={[1, 1]} />
-      <meshBasicMaterial vertexColors transparent depthWrite={false} side={THREE.DoubleSide} />
+      <meshBasicMaterial transparent depthWrite={false} side={THREE.DoubleSide} />
     </instancedMesh>
   )
 }

@@ -200,7 +200,7 @@ export function Player({ reducedMotion = false }) {
     if (moving || active || petActive) idle.current.t = 0
     else idle.current.t += Math.min(dt, 0.4)
     const introDone = intro.current.t >= INTRO_DUR
-    const wantOrbit = ready && introDone && !station && !petActive && idle.current.t > IDLE_DELAY
+    const wantOrbit = !reducedMotion && ready && introDone && !station && !petActive && idle.current.t > IDLE_DELAY
     if (wantOrbit && !idle.current.orbiting) {
       // Empieza la órbita desde el ángulo actual de la cámara (transición suave).
       idle.current.orbiting = true
@@ -251,6 +251,13 @@ export function Player({ reducedMotion = false }) {
       cam.position.copy(INTRO_START_POS)
       lookAt.current.copy(INTRO_LOOK)
       cam.lookAt(lookAt.current)
+    } else if (reducedMotion && !introDone) {
+      // Movimiento reducido: sin vuelo de entrada. La cámara ya está en su lugar
+      // cuando el loader se desvanece.
+      intro.current.t = INTRO_DUR
+      cam.position.copy(_camDesired)
+      lookAt.current.copy(_lookDesired)
+      cam.lookAt(lookAt.current)
     } else if (intro.current.t < INTRO_DUR) {
       // Vuelo de entrada: de la vista aérea a la posición de juego.
       if (!intro.current.started) intro.current.started = true
@@ -259,13 +266,10 @@ export function Player({ reducedMotion = false }) {
       cam.position.lerpVectors(INTRO_START_POS, _camDesired, p)
       // Barrido en arco: en vez de un dolly recto, la cámara entra curvando —se
       // abre hacia un lado y se eleva en el punto medio del vuelo (pico en p=0.5)
-      // antes de asentarse. Da una entrada más cinematográfica. Se omite con
-      // prefers-reduced-motion para no mover de más.
-      if (!reducedMotion) {
-        const arc = Math.sin(p * Math.PI)
-        cam.position.x += arc * 15
-        cam.position.y += arc * 4.5
-      }
+      // antes de asentarse. Da una entrada más cinematográfica.
+      const arc = Math.sin(p * Math.PI)
+      cam.position.x += arc * 15
+      cam.position.y += arc * 4.5
       lookAt.current.lerpVectors(INTRO_LOOK, _lookDesired, p)
       cam.lookAt(lookAt.current)
     } else {
