@@ -88,7 +88,19 @@ Si reemplazas un archivo de `public/`, cámbiale el nombre (`-v2`, `-v3`…): el
 
 ### Agregar un proyecto
 
-Suma una entrada en `src/data/projects.js`, con su texto en `es` y `en`. Si tiene captura, va en `public/proyectos/` a 1280×800 en WebP.
+Suma una entrada en `src/data/projects.js`, con su texto en `es` y `en`. Si tiene captura, va en `public/proyectos/` a 1280×800 en WebP. En `status` van solo hechos que puedas respaldar.
+
+### Portafolio 2D
+
+El sitio publica sus datos en `/contenido.json`. El [portafolio 2D](https://github.com/tomasvergaraj/portfolio) puede tomarlos de ahí: así las fechas y los textos se editan una sola vez, en `src/data/`.
+
+### CV
+
+El PDF se genera desde `scripts/cv.mjs`. Edita ese archivo y ejecuta:
+
+```bash
+node scripts/cv.mjs
+```
 
 ## Estructura
 

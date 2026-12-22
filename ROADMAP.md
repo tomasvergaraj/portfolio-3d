@@ -119,23 +119,23 @@ Completada el 22 de diciembre de 2026.
 | 4.12 | Buscadores y redes | Open Graph con imagen, URL canónica, datos estructurados, mapa del sitio y todo el contenido en HTML sin JavaScript. |
 | 4.13 | Versión en inglés | Botón en la portada y la barra, o `?lang=en`. El CV y el sitio 2D siguen solo en español. |
 
-**Falta para las fichas:** capturas de Nexo Fitness, Nexo POS, Nexo Transcriptor, Fertomart, Bugueño y Sumariales.
-
 ---
 
 ## Fase 5 · Contenido
 
-### Ya actualizado
+| # | Mejora | Cómo quedó |
+| --- | --- | --- |
+| 5.1 | CV al día ✅ | Incluye Laudus, Nexo Factura y Hambuscador, con las fechas confirmadas. Se genera con `scripts/cv.mjs`. |
+| 5.2 | Una sola fuente para el 2D y el 3D | El 3D publica sus datos en `/contenido.json`. Falta que el portafolio 2D los use. |
+| 5.3 | Capturas y resultados ✅ | Los diez proyectos tienen captura. Los cuatro principales dicen en qué están hoy, con hechos comprobables. |
 
-- **Sobre mí:** Laudus como trabajo actual.
-- **Proyectos:** nuevos Nexo Factura y Navaxa. "Minimarket POS" pasa a ser Nexo POS, con su descripción actual.
-- **Stack:** Java, Spring Boot, Claude API y SII · DTE.
-- **Experiencia:** se agrega Laudus, se amplía Nexo Software y se precisa CFT PUCV (2017 — 2019).
+**Fechas confirmadas:** Hospital Quillota–Petorca 2021–2026, Laudus desde 2026 y Nexo Software desde 2023.
 
-### Datos que solo tú puedes confirmar
+**Correcciones al revisar los sitios:** Nexo Fitness usa FastAPI, no Node.js; su repositorio no es público, así que se quitó "Ver código"; `navaxa.cl` está en línea y ahora se enlaza.
 
-| Dato | Lo que dicen tus fuentes |
-| --- | --- |
+**Lo que solo tú puedes aportar:** qué haces en Laudus, y cifras de uso (gimnasios y barberías activos, documentos emitidos).
+
+--- | --- |
 | Inicio en Laudus | Solo aparece en tu perfil de GitHub, sin fecha. Quedó como "Actualidad". |
 | Hospital Quillota–Petorca | El CV dice 2021 — Presente; los portafolios, 2025 — Presente. Tu perfil ya no lo menciona como actual. **No lo modifiqué.** |
 | Inicio de Nexo Software | El CV dice 2023; los portafolios, 2026. **No lo modifiqué.** |
@@ -159,7 +159,7 @@ Completada el 22 de diciembre de 2026.
 3. ~~Fase 2.~~ Lista.
 4. ~~Fase 3.~~ Lista.
 5. ~~Fase 4.~~ Lista.
-6. **5.1 y 5.3:** CV al día y resultados concretos en las fichas, lo que más pesa para que te contacten.
-7. **5.2:** usar `src/data/` también en el portafolio 2D.
+6. ~~5.1 y 5.3.~~ Listas.
+7. **5.2:** usar `contenido.json` en el portafolio 2D.
 
 **Lo que dejaría fuera por ahora:** motor de física, minijuegos, más mascotas o más efectos. Suman peso y no ayudan a que alguien entienda tu trabajo.
