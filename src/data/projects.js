@@ -248,7 +248,6 @@ export const PROJECTS = [
     tag: 'IA',
     logo: { src: '/logo-nexotranscriptor.png', bg: DARK },
     stack: ['FastAPI', 'faster-whisper', 'Redis', 'Celery', 'React', 'Docker'],
-    live: 'https://transcribe.nexosoftware.cl',
     repo: 'https://github.com/tomasvergaraj/nexo-transcribe',
     role: ROLE.full,
     es: {
@@ -257,6 +256,7 @@ export const PROJECTS = [
         'Transcribir reuniones o entrevistas a mano es lento, y las herramientas en la nube obligan a subir audio sensible a terceros.',
       solution:
         'Construí una app autohospedable que transcribe en el propio servidor con una cola de trabajos, deja editar el texto y borra el audio apenas termina.',
+      status: ['En desarrollo: funciona en local y aún no está en producción'],
       features: ['Progreso real por segmento', 'Edición con marcas de tiempo', 'Exporta a Word', 'Cola que escala con más procesos'],
     },
     en: {
@@ -264,6 +264,7 @@ export const PROJECTS = [
       problem: 'Transcribing meetings or interviews by hand is slow, and cloud tools force you to upload sensitive audio to third parties.',
       solution:
         'I built a self-hostable app that transcribes on its own server through a job queue, lets you edit the text and deletes the audio as soon as it finishes.',
+      status: ['In development: it runs locally and is not in production yet'],
       features: ['Real progress per segment', 'Editing with timestamps', 'Exports to Word', 'Queue that scales with more workers'],
     },
   },
