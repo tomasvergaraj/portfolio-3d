@@ -1,6 +1,8 @@
 import React, { useMemo, useRef, Suspense } from 'react'
 import { Float } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
+import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { STATIONS, stationPosition } from '../data/stations'
 import { sampleWind } from './wind'
 import { Instance, preloadModel } from './props'
@@ -58,6 +60,17 @@ function ProceduralRock({ position, scale = 1 }) {
 
 const CLOUD_DRIFT_RANGE = 48 // se aleja esto de su origen y reaparece por el otro lado
 
+// Las cuatro bolas de cada nube, unidas y compartidas por todas las nubes.
+const CLOUD_GEO = mergeGeometries(
+  [
+    [0, 0, 0, 1.4],
+    [1.3, -0.2, 0.2, 1],
+    [-1.2, -0.1, -0.2, 1.1],
+    [0.5, 0.4, 0.4, 0.9],
+  ].map(([x, y, z, r]) => new THREE.SphereGeometry(r, 14, 14).translate(x, y, z))
+)
+const CLOUD_MAT = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1 })
+
 function Cloud3({ position, scale = 1 }) {
   const ref = useRef()
   // Deriva con el viento global (mismo vector que el resto del mundo); al salir
@@ -77,19 +90,7 @@ function Cloud3({ position, scale = 1 }) {
   return (
     <group ref={ref} position={position}>
       <Float speed={1.1} rotationIntensity={0} floatIntensity={0.6}>
-        <group scale={scale}>
-          {[
-            [0, 0, 0, 1.4],
-            [1.3, -0.2, 0.2, 1],
-            [-1.2, -0.1, -0.2, 1.1],
-            [0.5, 0.4, 0.4, 0.9],
-          ].map(([x, y, z, r], i) => (
-            <mesh key={i} position={[x, y, z]}>
-              <sphereGeometry args={[r, 14, 14]} />
-              <meshStandardMaterial color="#ffffff" roughness={1} />
-            </mesh>
-          ))}
-        </group>
+        <mesh scale={scale} geometry={CLOUD_GEO} material={CLOUD_MAT} />
       </Float>
     </group>
   )
@@ -101,7 +102,7 @@ const SPAWN = [0, 6]
 const SPAWN_CLEAR = 6
 
 export function Scenery() {
-  const { trees, rocks, grass, flowers } = useMemo(() => {
+  const { trees, treesByUrl, rocks, grass, flowers } = useMemo(() => {
     const rnd = mulberry32(20240617)
     const stationAngles = STATIONS.map((s) => s.angle)
     const trees = []
@@ -224,7 +225,10 @@ export function Scenery() {
       })
     }
 
-    return { trees, rocks, grass, flowers }
+    const treesByUrl = Object.fromEntries(
+      TREE_URLS.map((url) => [url, trees.filter((t) => t.url === url)])
+    )
+    return { trees, treesByUrl, rocks, grass, flowers }
   }, [])
 
   const proceduralTrees = (
@@ -247,8 +251,8 @@ export function Scenery() {
       {/* Árboles (dos variantes) */}
       <ModelBoundary fallback={proceduralTrees}>
         <Suspense fallback={proceduralTrees}>
-          {trees.map((t, i) => (
-            <Instance key={`t${i}`} url={t.url} position={t.position} targetH={TREE_H} scaleMul={t.scale} rot={t.rot} sway={0.05} groundY={t.position[1]} />
+          {TREE_URLS.map((url) => (
+            <Instance key={url} url={url} items={treesByUrl[url]} targetH={TREE_H} sway={0.05} />
           ))}
         </Suspense>
       </ModelBoundary>
@@ -256,9 +260,7 @@ export function Scenery() {
       {/* Rocas */}
       <ModelBoundary fallback={proceduralRocks}>
         <Suspense fallback={proceduralRocks}>
-          {rocks.map((r, i) => (
-            <Instance key={`r${i}`} url={ROCK_URL} position={r.position} targetH={ROCK_H} scaleMul={r.scale} rot={r.rot} groundY={r.position[1]} />
-          ))}
+          <Instance url={ROCK_URL} items={rocks} targetH={ROCK_H} />
         </Suspense>
       </ModelBoundary>
 

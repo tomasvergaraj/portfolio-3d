@@ -5,6 +5,7 @@ import { OBJLoader } from 'three-stdlib'
 import * as THREE from 'three'
 import { sampleWind } from './wind'
 import { revealFactor } from './reveal'
+import { mergedParts } from './mergeStatic'
 
 // ─────────────────────────────────────────────────────────────────────────
 // Cargador genérico de props 3D (GLB, FBX u OBJ) con auto-ajuste: como los
@@ -38,25 +39,19 @@ function objMaterialFor(name) {
   })
 }
 
-function tune(o) {
-  o.traverse((n) => {
-    if (n.isMesh) {
-      n.castShadow = true
-      n.receiveShadow = false
-      n.frustumCulled = false
-    }
-  })
-}
-
-// Coloca un modelo ya cargado: lo clona (comparte geometría), lo escala a
+// Coloca un modelo ya cargado: une sus piezas (comparte geometría), lo escala a
 // `targetH` (× scaleMul) y apoya su base en el suelo. `rot` puede ser un número
 // (giro en Y) o [x,y,z]. La rotación extra se aplica a un grupo interno para no
 // alterar el cálculo de "base sobre el suelo".
 function Placed({ source, position, targetH, scaleMul = 1, rot = 0, groundY = GROUND_Y, sway = 0 }) {
   const model = useMemo(() => {
-    const c = source.clone(true)
-    tune(c)
-    return c
+    const g = new THREE.Group()
+    for (const { geometry, material } of mergedParts(source)) {
+      const mesh = new THREE.Mesh(geometry, material)
+      mesh.castShadow = true
+      g.add(mesh)
+    }
+    return g
   }, [source])
 
   const euler = Array.isArray(rot) ? rot : [0, rot || 0, 0]
@@ -104,13 +99,78 @@ function Placed({ source, position, targetH, scaleMul = 1, rot = 0, groundY = GR
   )
 }
 
+const _o = new THREE.Object3D()
+const _lean = new THREE.Matrix4()
+const _e = new THREE.Euler()
+
+// Igual que Placed, pero para muchas copias del mismo modelo (árboles, rocas): un
+// solo draw call por material. `items`: [{ position, scale, rot }].
+function PlacedMany({ source, items, targetH, sway = 0 }) {
+  const meshes = useRef([])
+  const settled = useRef(false)
+  const { parts, s, lift } = useMemo(() => {
+    const parts = mergedParts(source)
+    _box.makeEmpty()
+    for (const { geometry } of parts) {
+      geometry.computeBoundingBox()
+      _box.union(geometry.boundingBox)
+    }
+    return { parts, s: targetH / (_box.max.y - _box.min.y || 1), lift: -_box.min.y }
+  }, [source, targetH])
+  const phases = useMemo(() => items.map(() => Math.random() * Math.PI * 2), [items])
+
+  useFrame((state) => {
+    // Sin viento, las matrices dejan de cambiar al terminar la aparición.
+    if (settled.current) return
+    const t = state.clock.elapsedTime
+    const w = sway ? sampleWind(t) : null
+    let done = !sway
+    items.forEach((it, i) => {
+      const [x, y, z] = it.position
+      const k = revealFactor(t, Math.hypot(x, z))
+      if (k !== 1) done = false
+      _o.position.set(x, y, z)
+      _o.rotation.set(0, it.rot || 0, 0)
+      _o.scale.setScalar(s * (it.scale ?? 1) * k)
+      _o.updateMatrix()
+      if (w) {
+        const gust = 0.5 + w.strength
+        const lean = sway * (0.7 + w.strength) * 1.2
+        _e.set(
+          -w.dirZ * lean + Math.cos(t * 0.7 + phases[i]) * sway * 0.5 * gust,
+          0,
+          w.dirX * lean + Math.sin(t * 1.1 + phases[i]) * sway * 0.7 * gust
+        )
+        _o.matrix.multiply(_lean.makeRotationFromEuler(_e))
+      }
+      _o.matrix.multiply(_lean.makeTranslation(0, lift, 0))
+      for (const m of meshes.current) m?.setMatrixAt(i, _o.matrix)
+    })
+    for (const m of meshes.current) if (m) m.instanceMatrix.needsUpdate = true
+    settled.current = done
+  })
+
+  return parts.map(({ geometry, material }, i) => (
+    <instancedMesh
+      key={i}
+      ref={(el) => (meshes.current[i] = el)}
+      args={[geometry, material, items.length]}
+      castShadow
+      frustumCulled={false}
+    />
+  ))
+}
+
+const place = (source, props) =>
+  props.items ? <PlacedMany source={source} {...props} /> : <Placed source={source} {...props} />
+
 function GlbInstance(props) {
   const { scene } = useGLTF(props.url)
-  return <Placed source={scene} {...props} />
+  return place(scene, props)
 }
 function FbxInstance(props) {
   const obj = useFBX(props.url)
-  return <Placed source={obj} {...props} />
+  return place(obj, props)
 }
 function ObjInstance(props) {
   const raw = useLoader(OBJLoader, props.url)
@@ -134,10 +194,11 @@ function ObjInstance(props) {
     })
     return c
   }, [raw])
-  return <Placed source={source} {...props} />
+  return place(source, props)
 }
 
-// Instancia un modelo por URL, eligiendo el loader según la extensión.
+// Instancia un modelo por URL, eligiendo el loader según la extensión. Con `items`
+// dibuja muchas copias de una vez.
 export function Instance({ url, ...rest }) {
   if (isObj(url)) return <ObjInstance url={url} {...rest} />
   if (isFbx(url)) return <FbxInstance url={url} {...rest} />

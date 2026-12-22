@@ -1,19 +1,33 @@
-import React, { useMemo } from 'react'
+import React, { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFBX } from '@react-three/drei'
 import * as THREE from 'three'
 import { STATIONS, stationPosition } from '../data/stations'
+import { mergedParts } from './mergeStatic'
 
 // Camino de roca: enlosa el modelo walkway-stone.fbx a lo largo de cada camino
 // (del centro a cada estación). Mide el modelo al cargarlo para auto-escalarlo
-// al ancho del camino y repetirlo por su largo.
+// al ancho del camino y repetirlo por su largo. Todas las losas van en un solo
+// InstancedMesh por material.
 export const WALK_URL = '/walkway-stone.fbx'
 const PATH_W = 2.4 // ancho del camino
 const PATH_Y = 0.735 // justo sobre la base del camino
 
+const _o = new THREE.Object3D()
+
+function Tiles({ part, matrices }) {
+  const ref = useRef()
+  useLayoutEffect(() => {
+    matrices.forEach((m, i) => ref.current.setMatrixAt(i, m))
+    ref.current.instanceMatrix.needsUpdate = true
+    ref.current.computeBoundingSphere()
+  }, [matrices])
+  return <instancedMesh ref={ref} args={[part.geometry, part.material, matrices.length]} receiveShadow />
+}
+
 export function Walkway() {
   const obj = useFBX(WALK_URL)
 
-  const tiles = useMemo(() => {
+  const matrices = useMemo(() => {
     // Mide la huella del modelo.
     const probe = obj.clone(true)
     probe.updateMatrixWorld(true)
@@ -40,15 +54,11 @@ export function Walkway() {
       const count = Math.ceil(total / step)
       for (let i = 0; i < count; i++) {
         const d = i * step + step / 2
-        const c = obj.clone(true)
-        c.traverse((o) => {
-          if (o.isMesh) {
-            o.castShadow = false
-            o.receiveShadow = true
-            o.frustumCulled = false
-          }
-        })
-        out.push({ obj: c, x: dx * d, z: dz * d, rotY, scale, baseLift })
+        _o.position.set(dx * d, PATH_Y + baseLift * scale, dz * d)
+        _o.rotation.set(0, rotY, 0)
+        _o.scale.setScalar(scale)
+        _o.updateMatrix()
+        out.push(_o.matrix.clone())
       }
     }
     return out
@@ -56,10 +66,8 @@ export function Walkway() {
 
   return (
     <group>
-      {tiles.map((t, i) => (
-        <group key={i} position={[t.x, PATH_Y, t.z]} rotation={[0, t.rotY, 0]} scale={t.scale}>
-          <primitive object={t.obj} position={[0, t.baseLift, 0]} />
-        </group>
+      {mergedParts(obj).map((part, i) => (
+        <Tiles key={i} part={part} matrices={matrices} />
       ))}
     </group>
   )
