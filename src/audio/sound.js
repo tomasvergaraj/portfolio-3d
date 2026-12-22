@@ -263,3 +263,59 @@ export function setMuted(m) {
 export function isMuted() {
   return muted
 }
+
+// ── Sonidos de las cosas de la isla ──────────────────────────────────────────
+
+// Una nota o un glissando corto: de `from` a `to` Hz en `dur` segundos.
+function tone({ from, to = from, dur = 0.2, vol = 0.08, type = 'sine', at = 0 }) {
+  if (!ctx || muted) return
+  const t = ctx.currentTime + at
+  const o = ctx.createOscillator()
+  const g = ctx.createGain()
+  o.type = type
+  o.frequency.setValueAtTime(from, t)
+  o.frequency.exponentialRampToValueAtTime(to, t + dur)
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.linearRampToValueAtTime(vol, t + 0.012)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+  o.connect(g)
+  g.connect(master)
+  o.start(t)
+  o.stop(t + dur + 0.02)
+}
+
+const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51]
+export const note = (i) => tone({ from: SCALE[i % SCALE.length], dur: 0.5, vol: 0.09, type: 'triangle' })
+
+export function pickSfx(i) {
+  note(i)
+  tone({ from: SCALE[i % SCALE.length] * 2, dur: 0.35, vol: 0.05, at: 0.07 })
+}
+export function kickSfx(power = 1) {
+  tone({ from: 190, to: 52, dur: 0.14, vol: 0.12 + 0.12 * power })
+}
+export function bounceSfx(power) {
+  tone({ from: 150, to: 80, dur: 0.08, vol: Math.min(0.1 * power, 0.1) })
+}
+export function splashSfx() {
+  tone({ from: 700, to: 160, dur: 0.3, vol: 0.05 })
+  footstep(true)
+}
+export function clickSfx(on) {
+  tone({ from: on ? 520 : 380, to: on ? 760 : 260, dur: 0.09, vol: 0.07, type: 'triangle' })
+}
+export function doorbell() {
+  tone({ from: 659.25, dur: 0.7, vol: 0.1 })
+  tone({ from: 523.25, dur: 0.9, vol: 0.1, at: 0.32 })
+}
+export function clackSfx() {
+  tone({ from: 240, to: 90, dur: 0.12, vol: 0.14, type: 'triangle' })
+}
+export function petSfx(kind) {
+  if (kind === 'dog') {
+    for (const at of [0, 0.19]) tone({ from: 420, to: 210, dur: 0.11, vol: 0.07, type: 'sawtooth', at })
+  } else {
+    tone({ from: 560, to: 820, dur: 0.16, vol: 0.06, type: 'triangle' })
+    tone({ from: 820, to: 470, dur: 0.3, vol: 0.06, type: 'triangle', at: 0.14 })
+  }
+}

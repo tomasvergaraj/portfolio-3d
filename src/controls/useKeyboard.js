@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { keys } from './input'
 import { useStore } from '../store'
 import { STATIONS } from '../data/stations'
+import { act } from '../world/interact'
 
 // True si el foco está en un campo editable (formulario de contacto, etc.).
 // Ahí el teclado pertenece al campo: hay que dejar pasar el espacio, w/a/s/d,
@@ -15,8 +16,8 @@ function isTypingTarget(el) {
 const MOVE = ['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift']
 
 // Escucha el teclado a nivel de ventana. Las teclas de movimiento alimentan el set
-// compartido; E/Enter abre la estación cercana, 1 a 5 van directo a una sección y
-// Escape cierra.
+// compartido; E/Enter abre la estación cercana, F usa lo que está a mano, 1 a 5 van
+// directo a una sección y Escape cierra.
 export function useKeyboard() {
   useEffect(() => {
     const down = (e) => {
@@ -28,7 +29,7 @@ export function useKeyboard() {
       // Atajos del navegador (Ctrl+1, Alt+flecha…): no son nuestros.
       if (e.ctrlKey || e.metaKey || e.altKey) return
 
-      const { nearby, active, entered, open, close } = useStore.getState()
+      const { nearby, thing, active, entered, open, close } = useStore.getState()
 
       if (k === 'escape') return close()
 
@@ -49,6 +50,8 @@ export function useKeyboard() {
         }
         return
       }
+
+      if (k === 'f' && !e.repeat) return act(thing)
 
       // Salto (barra espaciadora). preventDefault evita el scroll de la página.
       if (k === ' ' && !onControl) {

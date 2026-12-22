@@ -23,7 +23,8 @@ let blocks = new Map() // obstáculo → todos los del bloque que forma con sus 
 let version = 0
 
 // Registra (o reemplaza) un grupo de obstáculos [{ x, z, r }]. Para el suelo, además:
-// `canopy` (radio de la sombra difusa de una copa) y `glow` (radio de luz de un farol).
+// `canopy` (radio de la sombra difusa de una copa). `net` marca el arco, que la pelota
+// trata aparte.
 export function setObstacles(key, list) {
   groups.set(key, list)
   all = [...groups.values()].flat()

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { ACHIEVEMENTS } from './data/achievements'
 
 // Nivel gráfico inicial: los equipos táctiles o modestos parten en 'medium'. De ahí
 // solo baja, si los fps no alcanzan (ver world/Quality.jsx).
@@ -27,8 +28,10 @@ const initialLang = () => {
 export const useStore = create((set, get) => ({
   // id de la estación dentro del radio de interacción, o null
   nearby: null,
-  // notificación de llegada a una zona: { id, n } o null. `n` es un contador que
-  // crece en cada aviso para reiniciar la animación al re-entrar a la misma zona.
+  // lo que se puede usar de cerca con F ('pet:bruna', 'lamp:2|off', 'play:stack'), o null
+  thing: null,
+  // aviso breve: { kind, id, n } o null. kind 'zona' (llegada a una estación), 'palta'
+  // o 'gol'; `n` crece en cada aviso para reiniciar la animación si se repite.
   notice: null,
   _noticeN: 0,
   // id de la estación con el panel abierto, o null
@@ -38,17 +41,18 @@ export const useStore = create((set, get) => ({
   // true cuando el visitante dejó la portada (o llegó directo a una sección)
   entered: false,
   lang: initialLang(),
-  // ids de las secciones ya abiertas (visitadas) en esta sesión. Cuando se
-  // visitan todas, se desbloquea el logro de exploración (idea del folio de
-  // Bruno Simon: recompensar el explorar el mundo entero).
-  visited: [],
-  // contador del logro: 0 = bloqueado; 1 = desbloqueado. El toast observa su cambio.
-  achievementN: 0,
+  // avance de cada logro (data/achievements.js): ids de lo ya encontrado en esta
+  // visita. Idea del folio de Bruno Simon: recompensar el recorrer el mundo.
+  found: Object.fromEntries(ACHIEVEMENTS.map((a) => [a.id, []])),
+  // último logro completado, o null. El toast observa su cambio.
+  unlocked: null,
   // progreso de carga 0–100 y bandera de listo
   progress: 0,
   ready: false,
-  // contador de celebraciones (Konami): la ráfaga de confeti observa su cambio
+  // contador de celebraciones: la ráfaga de confeti observa su cambio. Sale sobre el
+  // avatar, o en `confettiAt` ({ x, y, z }).
   confettiN: 0,
+  confettiAt: null,
   // mascota enfocada por la cámara (zoom al hacer clic), o null
   focusPet: null,
   // true desde el primer paso del avatar (oculta la pista táctil)
@@ -65,16 +69,17 @@ export const useStore = create((set, get) => ({
   setNearby: (id) => {
     if (get().nearby !== id) set({ nearby: id })
   },
-  notify: (id) => set((s) => ({ notice: { id, n: s._noticeN + 1 }, _noticeN: s._noticeN + 1 })),
+  setThing: (thing) => {
+    if (get().thing !== thing) set({ thing })
+  },
+  notify: (id, kind = 'zona') =>
+    set((s) => ({ notice: { kind, id, n: s._noticeN + 1 }, _noticeN: s._noticeN + 1 })),
   clearNotice: () => set({ notice: null }),
   // Abre una sección, y opcionalmente la ficha de un proyecto dentro de Proyectos.
-  open: (id, project = null) =>
-    set((s) => ({
-      active: id,
-      project,
-      entered: true,
-      visited: s.visited.includes(id) ? s.visited : [...s.visited, id],
-    })),
+  open: (id, project = null) => {
+    set({ active: id, project, entered: true })
+    get().mark('explorador', id)
+  },
   close: () => {
     if (get().active !== null) set({ active: null, project: null, covered: false })
   },
@@ -88,11 +93,17 @@ export const useStore = create((set, get) => ({
     } catch {}
     set({ lang })
   },
-  // Desbloquea el logro una sola vez (idempotente).
-  unlockAchievement: () => set((s) => (s.achievementN === 0 ? { achievementN: 1 } : {})),
+  // Suma algo a un logro; al completarlo se anuncia (App.jsx). Repetir no cuenta.
+  mark: (ach, item) => {
+    const { found } = get()
+    if (found[ach].includes(item)) return
+    const list = [...found[ach], item]
+    const done = list.length === ACHIEVEMENTS.find((a) => a.id === ach).total
+    set({ found: { ...found, [ach]: list }, ...(done && { unlocked: ach }) })
+  },
   setProgress: (p) => set({ progress: p }),
   setReady: () => set({ ready: true }),
-  celebrate: () => set((s) => ({ confettiN: s.confettiN + 1 })),
+  celebrate: (at = null) => set((s) => ({ confettiN: s.confettiN + 1, confettiAt: at })),
   setWalked: () => set({ walked: true }),
   setFocusPet: (id) => set({ focusPet: id }),
   clearFocusPet: () => {

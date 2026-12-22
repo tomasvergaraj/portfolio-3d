@@ -5,18 +5,13 @@ import * as THREE from 'three'
 import { useStore } from '../store'
 import { useT } from '../i18n'
 import { StationModel } from './StationModel'
-import { MONUMENTS, Reveal, Windows } from './Monuments'
+import { HouseLights, Letter, MONUMENTS } from './Monuments'
 import { ModelBoundary } from './ModelBoundary'
 import { StationIcon } from './StationIcon'
 import { ease } from './damp'
 
 // Altura del faro de cada estación: justo sobre su monumento.
 const BEACON_Y = { sobre: 4.3, proyectos: 5.0, stack: 5.6, experiencia: 6.7, contacto: 4.1 }
-// Ventanas de la casa, sobre la fachada del modelo.
-const HOUSE_WINDOWS = [
-  [0.16, 0.62, 0.43, 0.3, 0.36],
-  [-0.28, 1.5, 0.43, 0.28, 0.3],
-]
 const _beaconPos = new THREE.Vector3()
 
 // Posición en pantalla de la etiqueta. Si la estación está a la vista pero su
@@ -146,11 +141,8 @@ export function StationMarker({ station, position, reducedMotion }) {
           <ModelBoundary fallback={<Monument kind={station.kind} color={station.color} />}>
             <Suspense fallback={null}>
               <StationModel id={station.id} />
-              {station.id === 'sobre' && (
-                <Reveal>
-                  <Windows items={HOUSE_WINDOWS} />
-                </Reveal>
-              )}
+              {station.id === 'sobre' && <HouseLights />}
+              {station.id === 'contacto' && <Letter />}
             </Suspense>
           </ModelBoundary>
         )}

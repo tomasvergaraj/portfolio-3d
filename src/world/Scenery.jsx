@@ -232,7 +232,9 @@ export function Scenery() {
       })
     }
 
-    return { trees, rocks, grass, flowers }
+    // La cancha queda despejada (se filtra al final para no cambiar el resto).
+    const clear = ({ position: [x, , z] }) => !(Math.abs(x - 11.5) < 2.3 && z > -1.3 && z < 6.8)
+    return { trees, rocks, grass: grass.filter(clear), flowers: flowers.filter(clear) }
   }, [])
 
   // Troncos y rocas son sólidos.

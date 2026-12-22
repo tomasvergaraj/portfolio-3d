@@ -8,3 +8,7 @@ export const petPos = {
   pascual: new THREE.Vector3(),
   chanel: new THREE.Vector3(),
 }
+
+// Órdenes a cada mascota; las llena usePet al montarse. `come(x, z)` la hace venir
+// corriendo y `fetch(ball)` perseguir la pelota.
+export const pets = {}

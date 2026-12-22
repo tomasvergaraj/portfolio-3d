@@ -9,10 +9,33 @@ import { kit, signs } from './kit'
 import { revealFactor } from './reveal'
 import { sampleWind } from './wind'
 import { worldState } from './worldState'
-import { RING_RADIUS } from '../data/stations'
+import { RING_RADIUS, STATIONS, stationPosition } from '../data/stations'
 import { useT } from '../i18n'
+import { plays } from './interact'
+import { pets } from './petState'
+import { bounceSfx, clackSfx, clickSfx, doorbell, jumpSfx, note } from '../audio/sound'
 
-// Monumentos que cuentan algo de su sección. Miran a +z y se apoyan en y = 0.
+// Monumentos que cuentan algo de su sección. Miran a +z y se apoyan en y = 0. Cada uno
+// tiene además una acción (tecla F de cerca): su contador en `plays` cambia al usarla.
+
+// Segundos desde la última vez que se usó, o Infinity si nunca. `onStart` corre al
+// partir; mientras dura (`dur`) no se reinicia.
+function usePlay(id, dur, onStart) {
+  const s = useRef({ n: plays[id], t: Infinity })
+  return (dt) => {
+    const p = s.current
+    p.t += Math.min(dt, 0.05)
+    if (p.n !== plays[id]) {
+      p.n = plays[id]
+      if (p.t > dur) {
+        p.t = 0
+        onStart?.()
+      }
+    }
+    return p.t
+  }
+}
+const smooth = (x) => THREE.MathUtils.smoothstep(x, 0, 1)
 
 // Ventanas: oscuras de día, encendidas al caer el sol. Un material para todas.
 const WINDOW = new THREE.MeshStandardMaterial({
@@ -21,19 +44,39 @@ const WINDOW = new THREE.MeshStandardMaterial({
   emissiveIntensity: 0,
   roughness: 0.5,
 })
+// `lit` (por vértice) enciende ventanas sueltas, sin importar la hora.
+WINDOW.onBeforeCompile = (shader) => {
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nattribute float lit;\nvarying float vLit;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLit = lit;')
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying float vLit;')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.47, 0.11) * vLit * 1.9;')
+}
 export const updateWindows = () => {
   WINDOW.emissiveIntensity = worldState.dusk * 0.5 + worldState.night * 1.3
 }
 
-export function Windows({ items }) {
-  // items: [x, y, z, ancho, alto, giroY]
-  const geometry = useMemo(
-    () =>
-      mergeGeometries(
-        items.map(([x, y, z, w, h, r = 0]) => new THREE.PlaneGeometry(w, h).rotateY(r).translate(x, y, z))
-      ),
-    [items]
-  )
+// items: [x, y, z, ancho, alto, giroY, grupo]. `lit(grupo)` devuelve cuánto se encienden
+// las de ese grupo (0 a 1); se consulta en cada frame.
+export function Windows({ items, lit }) {
+  const geometry = useMemo(() => {
+    const g = mergeGeometries(
+      items.map(([x, y, z, w, h, r = 0]) => new THREE.PlaneGeometry(w, h).rotateY(r).translate(x, y, z))
+    )
+    g.setAttribute('lit', new THREE.BufferAttribute(new Float32Array(items.length * 4), 1))
+    return g
+  }, [items])
+  useFrame(() => {
+    if (!lit) return
+    const a = geometry.attributes.lit
+    items.forEach(([, , , , , , group = 0], i) => {
+      const v = lit(group)
+      if (a.array[i * 4] === v) return
+      a.array.fill(v, i * 4, i * 4 + 4)
+      a.needsUpdate = true
+    })
+  })
   return <mesh geometry={geometry} material={WINDOW} />
 }
 
@@ -49,6 +92,62 @@ export function Reveal({ children, rotY = 0 }) {
       {children}
     </group>
   )
+}
+
+// ── Sobre mí: el timbre de la casa ────────────────────────────────────────
+// Suena, se encienden las ventanas y vienen corriendo las tres mascotas.
+const HOUSE_WINDOWS = [
+  [0.16, 0.62, 0.43, 0.3, 0.36],
+  [-0.28, 1.5, 0.43, 0.28, 0.3],
+]
+const HOUSE_LIT = 6 // s encendidas
+
+export function HouseLights() {
+  const level = useRef(0)
+  const [hx, , hz] = stationPosition(STATIONS.find((s) => s.id === 'sobre').angle)
+  const tick = usePlay('sobre', 1.5, () => {
+    doorbell()
+    // Frente a la puerta, una al lado de la otra.
+    ;['bruna', 'chanel', 'pascual'].forEach((id, i) => pets[id]?.come(hx + (i - 1) * 1.3 + 0.3, hz + 2.6))
+  })
+  useFrame((_, dt) => {
+    const t = tick(dt)
+    level.current = smooth(t / 0.3) * (1 - smooth((t - HOUSE_LIT) / 1.2)) || 0
+  })
+  return (
+    <Reveal>
+      <Windows items={HOUSE_WINDOWS} lit={() => level.current} />
+    </Reveal>
+  )
+}
+
+// ── Contacto: del buzón sale volando una carta ────────────────────────────
+const LETTER_T = 2.6
+export function Letter() {
+  const ref = useRef()
+  const geometry = useMemo(
+    () =>
+      kit()
+        .box(0.62, 0.42, 0.03, '#fbf6ec', [0, -0.21, 0])
+        .box(0.4, 0.03, 0.035, P.stone, [-0.13, 0.08, 0.002], [0, 0, -0.62])
+        .box(0.4, 0.03, 0.035, P.stone, [0.13, 0.08, 0.002], [0, 0, 0.62])
+        .ball(0.05, '#e85d5d', [0, -0.03, 0.02])
+        .build(),
+    []
+  )
+  const tick = usePlay('contacto', LETTER_T, jumpSfx)
+  useFrame((_, dt) => {
+    const p = tick(dt) / LETTER_T
+    const m = ref.current
+    m.visible = p < 1
+    if (!m.visible) return
+    // Sube en espiral desde la boca del buzón y se pierde de vista.
+    const a = p * p * 9
+    m.position.set(Math.sin(a) * 1.5 * p, 2.1 + p * 3.4, 0.5 + Math.cos(a) * 1.3 * p)
+    m.rotation.set(Math.sin(p * 14) * 0.25, a * 0.6, Math.sin(p * 11) * 0.35)
+    m.scale.setScalar(smooth(p / 0.12) * (1 - smooth((p - 0.8) / 0.2)))
+  })
+  return <mesh ref={ref} geometry={geometry} material={MATTE} castShadow visible={false} />
 }
 
 // ── Proyectos: escritorio con capturas reales de los productos ────────────
@@ -68,8 +167,18 @@ function Screen({ w, h, start, ...props }) {
     t.anisotropy = 8
     return t
   }, [atlas])
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime + start * SHOT_TIME * 1.5
+  // Al usar el escritorio pasa a la captura siguiente, sin esperar su turno.
+  const skip = useRef(0)
+  const clock0 = useRef(0)
+  const tick = usePlay('proyectos', 0.3, () => {
+    const t = clock0.current + skip.current
+    skip.current += SHOT_TIME - (t % SHOT_TIME) + 0.01
+    if (!start) clickSfx(true)
+  })
+  useFrame(({ clock }, dt) => {
+    clock0.current = clock.elapsedTime + start * SHOT_TIME * 1.5
+    tick(dt)
+    const t = clock0.current + skip.current
     const [x, y] = SHOTS[Math.floor(t / SHOT_TIME) % SHOTS.length]
     map.offset.set(x, y)
     // Apagón breve entre capturas y brillo que baja de noche.
@@ -184,6 +293,7 @@ const HUNG = { w: 1.5, h: 0.46, d: 1 }
 const DECK_H = 0.16
 const HOOK_X = 0.25
 const ARM_Y = 3.95
+const MAST = [-1.3, -0.55]
 
 function workshopParts(text) {
   const k = kit()
@@ -200,19 +310,21 @@ function workshopParts(text) {
     labels.push({ text: text[i], bg, fg, w, h, at: [x, y + MOD.h / 2, MOD.d / 2 + 0.02] })
   })
   // Grúa
-  k.box(0.6, 0.3, 0.6, P.stone, [-1.3, 0, -0.55])
-  k.box(0.18, ARM_Y, 0.18, P.roof, [-1.3, 0, -0.55])
-  k.box(2.35, 0.16, 0.16, P.roof, [-0.45, ARM_Y, -0.3], [0, -0.32, 0])
-  k.box(0.4, 0.34, 0.36, P.stone, [-1.62, ARM_Y - 0.1, -0.66], [0, -0.32, 0])
+  k.box(0.6, 0.3, 0.6, P.stone, [MAST[0], 0, MAST[1]])
+  k.box(0.18, ARM_Y, 0.18, P.roof, [MAST[0], 0, MAST[1]])
+  // El brazo gira sobre el mástil: sus piezas van respecto a él.
+  const arm = kit()
+    .box(2.35, 0.16, 0.16, P.roof, [0.85, ARM_Y, 0.25], [0, -0.32, 0])
+    .box(0.4, 0.34, 0.36, P.stone, [-0.32, ARM_Y - 0.1, -0.11], [0, -0.32, 0])
+    .box(0.3, 0.1, 0.3, P.stone, [0, ARM_Y - 0.06, 0])
+    .build()
   // Caja de repuestos
   k.box(0.5, 0.34, 0.5, P.wood, [-1.2, DECK_H, 0.75], [0, 0.3, 0])
   k.box(0.2, 0.2, 0.2, '#b9cf8f', [-1.25, DECK_H + 0.34, 0.72], [0, 0.7, 0])
-  const block = kit()
-    .box(HUNG.w, HUNG.h, HUNG.d, P.ink, [0, 0, 0])
-    .box(0.03, 0.76, 0.03, P.ink, [0, HUNG.h, 0])
-    .build()
+  const block = kit().box(HUNG.w, HUNG.h, HUNG.d, P.ink, [0, 0, 0]).build()
   return {
     body: k.build(),
+    arm,
     labels: signs(labels),
     block,
     blockLabel: signs([
@@ -221,22 +333,56 @@ function workshopParts(text) {
   }
 }
 
+// La grúa da una vuelta con el módulo colgando y lo posa sobre los demás.
+const TURN_T = 3.6
+const DROP_T = 1.3
+const REST_Y = DECK_H + LAYERS.length * (MOD.h + 0.05) + 0.02 // posado
+const HANG_Y = 2.86
+const CABLE = new THREE.BoxGeometry(0.03, 1, 0.03).translate(0, -0.5, 0)
+const CABLE_MAT = new THREE.MeshStandardMaterial({ color: P.ink, roughness: 0.9 })
+
 function Workshop({ reducedMotion }) {
   const { blocks } = useT()
-  const { body, labels, block, blockLabel } = useMemo(() => workshopParts(blocks), [blocks])
+  const { body, arm, labels, block, blockLabel } = useMemo(() => workshopParts(blocks), [blocks])
   const hung = useRef()
-  useFrame(({ clock }) => {
+  const boom = useRef()
+  const cable = useRef()
+  const landed = useRef(true)
+  const tick = usePlay('stack', TURN_T + DROP_T, () => {
+    landed.current = false
+    bounceSfx(1)
+  })
+  useFrame(({ clock }, dt) => {
     const t = reducedMotion ? 0 : clock.elapsedTime
-    hung.current.position.y = 2.78 + Math.sin(t * 0.7) * 0.1
-    hung.current.rotation.y = Math.sin(t * 0.5) * 0.12
+    const p = tick(dt)
+    const turn = Math.min(p / TURN_T, 1)
+    const e = turn * turn * turn * (turn * (turn * 6 - 15) + 10) // parte y frena suave
+    boom.current.rotation.y = p === Infinity ? 0 : e * Math.PI * 2
+    const spin = Math.sin(turn * Math.PI) // más rápido a mitad de la vuelta
+    const drop = Math.sin(THREE.MathUtils.clamp((p - TURN_T) / DROP_T, 0, 1) * Math.PI)
+    if (!landed.current && p > TURN_T + DROP_T * 0.42) {
+      landed.current = true
+      clackSfx()
+    }
+    const h = hung.current
+    const idle = HANG_Y + Math.sin(t * 0.7) * 0.1
+    h.position.y = THREE.MathUtils.lerp(idle, REST_Y, Math.min(drop * 1.25, 1))
+    // Con la vuelta el módulo se abre hacia afuera.
+    h.rotation.set(0, Math.sin(t * 0.5) * 0.12 * (1 - drop), spin * 0.28)
+    cable.current.position.set(h.position.x, ARM_Y + 0.04, h.position.z)
+    cable.current.scale.y = ARM_Y + 0.04 - h.position.y - HUNG.h
   })
   return (
     <Reveal rotY={0.5}>
       <mesh geometry={body} material={MATTE} castShadow receiveShadow />
       <mesh geometry={labels.geometry} material={labels.material} />
-      <group ref={hung} position={[HOOK_X, 2.78, 0]}>
-        <mesh geometry={block} material={MATTE} castShadow />
-        <mesh geometry={blockLabel.geometry} material={blockLabel.material} />
+      <group ref={boom} position={[MAST[0], 0, MAST[1]]}>
+        <mesh geometry={arm} material={MATTE} castShadow />
+        <mesh ref={cable} geometry={CABLE} material={CABLE_MAT} />
+        <group ref={hung} position={[HOOK_X - MAST[0], HANG_Y, -MAST[1]]}>
+          <mesh geometry={block} material={MATTE} castShadow />
+          <mesh geometry={blockLabel.geometry} material={blockLabel.material} />
+        </group>
       </group>
     </Reveal>
   )
@@ -263,9 +409,9 @@ function towerParts() {
     labels.push({ text, bg: '#3f6d9c', fg: '#ffffff', w: signW, h: 0.24, at: [0, y + 0.62, face + 0.01] })
     // Ventanas al frente y a los costados; en el primer piso, la puerta al medio.
     const wy = y + 0.27
-    for (const x of i === 0 ? [-0.7, 0.7] : [-w * 0.27, w * 0.27]) windows.push([x, wy, face, 0.28, 0.34])
+    for (const x of i === 0 ? [-0.7, 0.7] : [-w * 0.27, w * 0.27]) windows.push([x, wy, face, 0.28, 0.34, 0, i])
     for (const s of [-1, 1])
-      for (const z of [-w * 0.25, w * 0.25]) windows.push([s * face, y + 0.38, z, 0.28, 0.4, (s * Math.PI) / 2])
+      for (const z of [-w * 0.25, w * 0.25]) windows.push([s * face, y + 0.38, z, 0.28, 0.4, (s * Math.PI) / 2, i])
     if (i === 0) k.box(0.46, 0.48, 0.08, P.trunk, [0, y, w / 2])
     y += FLOOR_H
   })
@@ -279,13 +425,30 @@ function towerParts() {
   return { body: k.build(), labels: signs(labels), windows }
 }
 
+// Los pisos se encienden de abajo hacia arriba, uno por etapa, cada uno con su nota.
+const FLOOR_T = 0.42
+const TOWER_LIT = 5 // s encendida
+
 function Tower() {
   const { body, labels, windows } = useMemo(towerParts, [])
+  const time = useRef(Infinity)
+  const floor = useRef(STAGES.length)
+  const tick = usePlay('experiencia', STAGES.length * FLOOR_T, () => (floor.current = 0))
+  useFrame((_, dt) => {
+    const t = (time.current = tick(dt))
+    if (floor.current < STAGES.length && t >= floor.current * FLOOR_T) note(floor.current++)
+  })
+  const lit = (i) => {
+    const t = time.current - i * FLOOR_T
+    if (t < 0 || t === Infinity) return 0
+    // Entra con un destello y se apaga en el mismo orden.
+    return (smooth(t / 0.12) + 0.8 * Math.exp(-t * 4)) * (1 - smooth((t - TOWER_LIT) / 0.6))
+  }
   return (
     <Reveal rotY={0.12}>
       <mesh geometry={body} material={MATTE} castShadow receiveShadow />
       <mesh geometry={labels.geometry} material={labels.material} />
-      <Windows items={windows} />
+      <Windows items={windows} lit={lit} />
     </Reveal>
   )
 }

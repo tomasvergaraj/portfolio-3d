@@ -4,12 +4,12 @@ import { useStore } from '../store'
 import { useT } from '../i18n'
 import { EASE } from './motion'
 import { STATIONS } from '../data/stations'
+import { PALTAS } from '../data/achievements'
 import { StationIcon } from '../world/StationIcon'
+import { AchievementIcon } from './AchievementIcon'
 
-// Notificación de llegada a una zona (idea de las "zones" del folio de Bruno
-// Simon): al entrar al radio de una estación aparece un toast arriba al centro
-// con su nombre y se desvanece solo a los pocos segundos. Es informativo; el
-// prompt de "Entrar" (abajo) sigue siendo la acción.
+// Aviso breve arriba al centro: llegada a una zona (idea de las "zones" del folio de
+// Bruno Simon), palta encontrada o gol. Es informativo y se va solo a los segundos.
 const DISMISS_MS = 2800
 
 export function Notification() {
@@ -17,7 +17,12 @@ export function Notification() {
   const notice = useStore((s) => s.notice)
   const active = useStore((s) => s.active)
   const clearNotice = useStore((s) => s.clearNotice)
-  const station = notice ? STATIONS.find((s) => s.id === notice.id) : null
+  const station = notice?.kind === 'zona' ? STATIONS.find((s) => s.id === notice.id) : null
+  const look = station
+    ? { color: station.color, icon: <StationIcon id={station.id} size={18} color="#fff" />, small: t.arrived, big: t.sections[station.id] }
+    : notice?.kind === 'palta'
+      ? { color: '#558a45', icon: <AchievementIcon id="paltas" />, small: t.paltaFound, big: t.paltaCount(notice.id, PALTAS) }
+      : { color: '#2f6bff', icon: <AchievementIcon id="gol" />, small: t.goal, big: t.goals(notice?.id) }
 
   // Auto-descarta tras unos segundos. El `notice.n` en las dependencias reinicia
   // el temporizador si llega un aviso nuevo antes de que se cierre el anterior.
@@ -30,7 +35,7 @@ export function Notification() {
   return (
     <div className="notice-wrap" aria-live="polite">
       <AnimatePresence>
-        {station && active === null && (
+        {notice && active === null && (
           <motion.div
             key={notice.n}
             className="notice"
@@ -39,12 +44,12 @@ export function Notification() {
             exit={{ opacity: 0, y: -12, scale: 0.98 }}
             transition={{ duration: 0.32, ease: EASE }}
           >
-            <span className="notice-dot" style={{ background: station.color }}>
-              <StationIcon id={station.id} size={18} color="#fff" />
+            <span className="notice-dot" style={{ background: look.color }}>
+              {look.icon}
             </span>
             <span className="notice-text">
-              <small>{t.arrived}</small>
-              <b>{t.sections[station.id]}</b>
+              <small>{look.small}</small>
+              <b>{look.big}</b>
             </span>
           </motion.div>
         )}

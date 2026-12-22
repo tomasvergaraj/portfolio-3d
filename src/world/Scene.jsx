@@ -23,6 +23,9 @@ import { Effects } from './Effects'
 import { Leaves, DayNight, Butterflies, Fireflies, Birds } from './Ambiance'
 import { Lanterns } from './Lanterns'
 import { Confetti } from './Confetti'
+import { Ball } from './Ball'
+import { Paltas } from './Paltas'
+import { Hearts } from './Hearts'
 import { Dust } from './Dust'
 import { Essentials, ENV_URL, FOUNTAIN_URL } from './Essentials'
 import { AdaptiveQuality, TIERS } from './Quality'
@@ -129,7 +132,7 @@ export function Scene({ reducedMotion = false }) {
         [Pascual, Bruna, Chanel].map((Pet, i) => (
           <ModelBoundary key={i} fallback={null}>
             <Suspense fallback={null}>
-              <Pet />
+              <Pet reducedMotion={reducedMotion} />
             </Suspense>
           </ModelBoundary>
         ))}
@@ -156,7 +159,12 @@ export function Scene({ reducedMotion = false }) {
           siempre; la luz cálida sube con `dusk`. */}
       <Lanterns />
 
-      {/* Confeti del easter egg (Konami): inactivo salvo durante la ráfaga */}
+      {/* Para jugar: pelota y arco, paltas escondidas y los corazones de las mascotas */}
+      <Ball />
+      <Paltas reducedMotion={reducedMotion} />
+      <Hearts />
+
+      {/* Confeti (logros, goles y el código Konami): inactivo salvo durante la ráfaga */}
       <Confetti />
 
       {/* Criaturas ambientales (se ocultan con reduced-motion) */}

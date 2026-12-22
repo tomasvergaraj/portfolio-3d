@@ -15,7 +15,6 @@ import { useKonami } from './controls/useKonami'
 import { useDeepLinks } from './useDeepLinks'
 import { fanfare } from './audio/sound'
 import { useStore } from './store'
-import { STATIONS } from './data/stations'
 
 // Sin WebGL 2 no hay isla, pero la portada y las secciones funcionan igual.
 function hasWebgl() {
@@ -38,21 +37,16 @@ export default function App() {
   })
   const reduce = useReducedMotion()
   const [webgl] = useState(hasWebgl)
-  const visited = useStore((s) => s.visited)
+  const unlocked = useStore((s) => s.unlocked)
   const quality = useStore((s) => s.quality)
   const touch = useMedia(TOUCH)
 
-  // Logro de exploración: al visitar (abrir) las 5 secciones se desbloquea una
-  // vez por sesión, con su toast, una ráfaga de confeti y la fanfarria. Idea del
-  // folio de Bruno Simon (recompensar el recorrer el mundo entero).
+  // Logro completado: aviso (ui/Achievement.jsx), confeti y fanfarria.
   useEffect(() => {
-    if (visited.length < STATIONS.length) return
-    const s = useStore.getState()
-    if (s.achievementN !== 0) return
-    s.unlockAchievement()
-    s.celebrate()
+    if (!unlocked) return
+    useStore.getState().celebrate()
     fanfare()
-  }, [visited])
+  }, [unlocked])
 
   // Muestra los controles táctiles (joystick) o los de teclado; ver styles.css.
   useEffect(() => {

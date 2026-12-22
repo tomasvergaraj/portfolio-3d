@@ -12,6 +12,7 @@ import { sampleHeight } from './terrain'
 import { collide, steer } from './obstacles'
 import { AVATAR_R, WALK_LIMIT, cancelWalk, walkTarget } from './autopilot'
 import { ease, lerpAngle } from './damp'
+import { nearestThing } from './interact'
 import { panelInset } from '../ui/panelInset'
 
 const SPEED = 6.4
@@ -215,7 +216,14 @@ export function Player({ reducedMotion = false }) {
       g.position.z *= WALK_LIMIT / r
     }
     collide(g.position, AVATAR_R)
-    if (moving) g.rotation.y = lerpAngle(g.rotation.y, Math.atan2(wx, wz), ease(TURN, d))
+    if (moving) {
+      g.rotation.y = lerpAngle(g.rotation.y, Math.atan2(wx, wz), ease(TURN, d))
+      playerMotion.look = 0
+    } else if (playerMotion.look > 0) {
+      // Se gira hacia lo que está usando.
+      playerMotion.look -= d
+      g.rotation.y = lerpAngle(g.rotation.y, Math.atan2(playerMotion.lookX, playerMotion.lookZ), ease(TURN, d))
+    }
 
     // Velocidad real tras las colisiones: empujando contra algo, el avatar se detiene
     // en vez de caminar en el lugar.
@@ -264,6 +272,8 @@ export function Player({ reducedMotion = false }) {
         y += moving ? Math.abs(Math.sin(walk.current)) * amp : 0
       }
       bodyRef.current.position.y = y
+      // Se inclina un instante al usar algo.
+      bodyRef.current.rotation.x = Math.sin((Math.max(playerMotion.look, 0) / 0.6) * Math.PI) * 0.22
     }
 
     // Cámara: persigue al avatar, y al abrir una sección hace un dolly suave
@@ -290,7 +300,7 @@ export function Player({ reducedMotion = false }) {
     else if (cam.view?.enabled) cam.clearViewOffset()
 
     // Inactividad: cuenta el tiempo sin moverse (y sin panel/zoom) para orbitar.
-    if (moving || active || petActive) idle.current.t = 0
+    if (moving || active || petActive || playerMotion.look > 0) idle.current.t = 0
     else idle.current.t += Math.min(dt, 0.4)
     const introDone = intro.current.t >= INTRO_DUR
     const wantOrbit = !reducedMotion && ready && introDone && !station && !petActive && idle.current.t > IDLE_DELAY
@@ -386,6 +396,11 @@ export function Player({ reducedMotion = false }) {
       lastNearby.current = nearest
       useStore.getState().setNearby(nearest)
     }
+
+    // Lo que se puede usar desde aquí (tecla F). Antes del primer paso no se ofrece, para
+    // que lo primero que se lea sea cómo moverse.
+    const { walked, setThing } = useStore.getState()
+    setThing(frozen || !walked ? null : nearestThing(g.position, nearest))
 
     // Zona de llegada (radio más amplio que el de interacción): al cruzar hacia
     // la zona de una estación dispara una notificación transitoria. Solo en el

@@ -46,9 +46,10 @@ export function Confetti() {
   // Lanza una ráfaga cuando cambia el contador (no en el montaje, n=0).
   useEffect(() => {
     if (n === 0) return
-    const ox = playerPos.x
-    const oy = playerPos.y + 2.4
-    const oz = playerPos.z
+    const at = useStore.getState().confettiAt
+    const ox = at?.x ?? playerPos.x
+    const oy = at?.y ?? playerPos.y + 2.4
+    const oz = at?.z ?? playerPos.z
     for (let i = 0; i < COUNT; i++) {
       const p = parts[i]
       const a = Math.random() * Math.PI * 2

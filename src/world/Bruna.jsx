@@ -1,14 +1,7 @@
-import React, { useRef, useState, useEffect, useMemo, useLayoutEffect } from 'react'
-import { useGLTF, useAnimations, useTexture } from '@react-three/drei'
-import { useFrame } from '@react-three/fiber'
+import React, { useLayoutEffect, useMemo } from 'react'
+import { useGLTF, useTexture } from '@react-three/drei'
 import * as THREE from 'three'
-import { sampleHeight } from './terrain'
-import { petPos } from './petState'
-import { useStore } from '../store'
-import { PetLabel } from './PetLabel'
-import { popFactor } from './reveal'
-import { ease, lerpAngle } from './damp'
-import { collide, steer } from './obstacles'
+import { PetGroup, usePet } from './usePet'
 
 // "Bruna": una perra que deambula por la isla con su animación de caminar real
 // (modelo antiguo dog_walk.glb). Mismo comportamiento errante que Pascual: elige
@@ -29,24 +22,20 @@ const FACE_OFFSET = Math.PI / 2
 // de color, apagando el emisivo (que volvía a dibujar las líneas) y en mate.
 const FUR_TEX = '/dog_fur.webp'
 
-const WALK_SPEED = 2.7 // u/s (trote de perro, algo más vivo que el gato)
-const ANIM_TS = 1.25 // velocidad del clip de caminar
-const WANDER_MIN = 5
-const WANDER_MAX = 17
-const ARRIVE = 0.7
-const TURN = 9 // rapidez de giro (1/s)
-const BODY_R = 0.35
-const STUCK = 1.5 // s sin avanzar antes de elegir otro destino
-const FADE = 0.25
-const PAUSE_MIN = 1.2
-const PAUSE_MAX = 4
+// Carácter (ver usePet): trote de perro, algo más vivo que el de los gatos.
+const PET = {
+  kind: 'dog',
+  speed: 2.7, // u/s
+  animSpeed: 1.25, // velocidad del clip de caminar
+  wander: [5, 17], // a qué distancia del centro pasea
+  arrive: 0.7,
+  turn: 9, // rapidez de giro (1/s)
+  pause: [1.2, 4], // s de descanso
+  breathing: [0.045, 1.8], // amplitud y ritmo
+  face: -Math.PI / 2,
+}
 
-const _dir = { x: 0, z: 0 }
-
-export function Bruna() {
-  const group = useRef()
-  const breath = useRef()
-  const born = useRef(null)
+export function Bruna({ reducedMotion }) {
   // Una sola instancia: escena directa (clonar un skinned mesh rompe el esqueleto).
   const { scene, animations } = useGLTF(URL)
   // Quita las pistas de escala del clip (la de Hips encogía a la perra al
@@ -60,14 +49,7 @@ export function Bruna() {
       }),
     [animations]
   )
-  const { actions } = useAnimations(clips, group)
   const furTex = useTexture(FUR_TEX)
-  const walk = useRef(null)
-  const st = useRef({ mode: 'pause', tx: 0, tz: 0, timer: 1, walking: false })
-  const phase = useMemo(() => Math.random() * Math.PI * 2, [])
-  const [hovered, setHovered] = useState(false)
-  const focused = useStore((s) => s.focusPet === 'bruna')
-  const modalOpen = useStore((s) => s.active !== null)
 
   useLayoutEffect(() => {
     // La textura editada respeta la convención glTF (sin voltear, color sRGB).
@@ -98,113 +80,13 @@ export function Bruna() {
     })
   }, [scene, furTex])
 
-  const pickTarget = () => {
-    const ang = Math.random() * Math.PI * 2
-    const r = WANDER_MIN + Math.random() * (WANDER_MAX - WANDER_MIN)
-    st.current.tx = Math.cos(ang) * r
-    st.current.tz = Math.sin(ang) * r
-    st.current.best = Infinity
-    st.current.stuck = 0
-  }
-
-  useEffect(() => {
-    const a = Object.values(actions)[0]
-    walk.current = a
-    a?.setLoop(THREE.LoopRepeat, Infinity)
-    // Aparece en un punto al azar (distinto del gato para que no nazcan juntos).
-    const ang = Math.random() * Math.PI * 2
-    const r = WANDER_MIN + Math.random() * (WANDER_MAX - WANDER_MIN)
-    const sx = Math.cos(ang) * r
-    const sz = Math.sin(ang) * r
-    group.current?.position.set(sx, sampleHeight(sx, sz), sz)
-    if (group.current) collide(group.current.position, BODY_R)
-    if (group.current) group.current.rotation.y = Math.random() * Math.PI * 2
-    st.current.timer = 0.6 + Math.random() * 1.6
-    return () => a?.stop()
-  }, [actions])
-
-  useFrame((state, dt) => {
-    const g = group.current
-    const a = walk.current
-    if (!g) return
-    const d = Math.min(dt, 0.05)
-    const s = st.current
-    const t = state.clock.elapsedTime
-
-    // Asienta sobre el relieve y comparte su posición (para el zoom de cámara).
-    g.position.y = sampleHeight(g.position.x, g.position.z)
-    petPos.bruna.copy(g.position)
-
-    // Respiración: leve sube/baja del pecho, marcada en reposo (que no se sienta
-    // estática) y tenue al caminar (ahí la marcha ya da vida).
-    if (breath.current) {
-      const rest = s.mode === 'pause' ? 1 : 0.3
-      const b = rest * 0.045 * (0.5 + 0.5 * Math.sin(t * 1.8 + phase))
-      const k = popFactor(t - (born.current ??= t)) // aparece con un pop
-      breath.current.scale.set((1 - b * 0.5) * k, (1 + b) * k, (1 - b * 0.5) * k)
-    }
-
-    if (s.mode === 'pause') {
-      if (a && s.walking) {
-        a.fadeOut(FADE)
-        s.walking = false
-      }
-      s.timer -= d
-      if (s.timer <= 0) {
-        pickTarget()
-        s.mode = 'walk'
-      }
-      return
-    }
-
-    const dx = s.tx - g.position.x
-    const dz = s.tz - g.position.z
-    const dist = Math.hypot(dx, dz)
-    if (dist < ARRIVE) {
-      s.mode = 'pause'
-      s.timer = PAUSE_MIN + Math.random() * (PAUSE_MAX - PAUSE_MIN)
-      return
-    }
-    // Rodea la fuente, los monumentos, los árboles y las rocas.
-    const { x: nx, z: nz } = steer(g.position, s.tx, s.tz, BODY_R, _dir)
-    g.position.x += nx * WALK_SPEED * d
-    g.position.z += nz * WALK_SPEED * d
-    collide(g.position, BODY_R)
-    s.best = Math.min(s.best, dist)
-    s.stuck = dist > s.best + 0.01 || dist === s.prev ? s.stuck + d : 0
-    s.prev = dist
-    if (s.stuck > STUCK) pickTarget()
-    g.rotation.y = lerpAngle(g.rotation.y, Math.atan2(nx, nz) - Math.PI / 2, ease(TURN, d))
-    if (a && !s.walking) {
-      a.reset().fadeIn(FADE).play()
-      a.setEffectiveTimeScale(ANIM_TS)
-      s.walking = true
-    }
-  })
+  const pet = usePet('bruna', clips, { ...PET, reducedMotion })
 
   return (
-    <group
-      ref={group}
-      onPointerOver={(e) => {
-        e.stopPropagation()
-        setHovered(true)
-        document.body.style.cursor = 'pointer'
-      }}
-      onPointerOut={() => {
-        setHovered(false)
-        document.body.style.cursor = 'auto'
-      }}
-      onClick={(e) => {
-        e.stopPropagation()
-        useStore.getState().setFocusPet('bruna')
-      }}
-    >
-      <group ref={breath}>
-        <group scale={SCALE} rotation={[0, FACE_OFFSET, 0]}>
-          <primitive object={scene} />
-        </group>
+    <PetGroup id="bruna" name="Bruna" pet={pet}>
+      <group scale={SCALE} rotation={[0, FACE_OFFSET, 0]}>
+        <primitive object={scene} />
       </group>
-      <PetLabel name="Bruna" show={(hovered || focused) && !modalOpen} />
-    </group>
+    </PetGroup>
   )
 }
